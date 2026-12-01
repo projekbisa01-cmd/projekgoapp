@@ -12704,6 +12704,7 @@ body.gm-terkunci { overflow: hidden; }
                 return;
             }
 
+            document.getElementById('page-service-form')?.classList.remove('pg-ojek-rute'); // (1 Des d)
             currentServiceType = svc; 
             document.getElementById('form-service-title').innerText = svc; 
             const container = document.getElementById('dynamic-form-fields'); 
@@ -13076,14 +13077,27 @@ body.gm-terkunci { overflow: hidden; }
                 // Sembunyikan route summary otomatis karena mode manual
                 if (routeSummary) routeSummary.style.display = 'none';
             }
+            if (window.rrOjekLayar) window.rrOjekLayar();
         }
 
         // ---- Tampilan Ngojek: tahap 'cari' (daftar lokasi) dan tahap 'rute' (peta + tarif) ----
+        // (1 Des 2026, d) Tampilan peta lebar Ngojek: nyala hanya bila Ngojek + mode peta + tahap rute.
+        window.rrOjekLayar = () => {
+            const hal = document.getElementById('page-service-form');
+            if (!hal) return;
+            const kotak = document.getElementById('mode-maps-container');
+            const nyala = !!(document.querySelector('#ride-wrap.rr-ojek') && kotak
+                && kotak.classList.contains('rr-rute') && kotak.style.display !== 'none'
+                && locationInputMode === 'maps');
+            hal.classList.toggle('pg-ojek-rute', nyala);
+        };
+
         window.rrTahap = (tahap) => {
             const kotak = document.getElementById('mode-maps-container');
             if (!kotak) return;
             kotak.classList.toggle('rr-rute', tahap === 'rute');
             kotak.classList.toggle('rr-cari', tahap !== 'rute');
+            window.rrOjekLayar();
             if (tahap === 'rute' && window.rideRouteMap && typeof google !== 'undefined' && google.maps) {
                 setTimeout(() => {
                     google.maps.event.trigger(window.rideRouteMap, 'resize');
@@ -22582,28 +22596,28 @@ body.gm-terkunci { overflow: hidden; }
      ===================================================================================== -->
 <style id="gaya-1des">
     /* ---------- 1. HEADER GAMBAR ---------- */
-    .bhh-bar { position: -webkit-sticky; position: sticky; top: 0; z-index: 1100; height: 72px; margin-bottom: -72px; display: flex; align-items: center; gap: 8px; padding: 0 14px; box-sizing: border-box; color: #fff; transition: background-color .25s, box-shadow .25s; }
+    .bhh-bar { position: -webkit-sticky; position: sticky; top: 0; z-index: 1100; height: calc(52px + env(safe-area-inset-top, 0px)); margin-bottom: calc(-52px - env(safe-area-inset-top, 0px)); display: flex; align-items: center; gap: 8px; padding: env(safe-area-inset-top, 0px) 14px 0; box-sizing: border-box; color: #fff; transition: background-color .25s, box-shadow .25s; }
     .bhh-bar[hidden], .bhh[hidden] { display: none !important; }
     .bhh-bar.padat { background: #FF6A00; box-shadow: 0 4px 14px rgba(230, 82, 0, .25); }
     .bhh-kiri { margin-right: auto; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
     .bhh-logo { font-weight: 800; font-size: 17px; letter-spacing: .08em; line-height: 1.1; text-shadow: 0 1px 4px rgba(0, 0, 0, .25); }
     .bhh-bar.padat .bhh-logo { text-shadow: none; }
     .bhh-lok, .bhh-cari { height: 36px; border: 1px solid rgba(255, 255, 255, .7); background: rgba(0, 0, 0, .2); color: #fff; border-radius: 99px; font: inherit; font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
-    .bhh-lok { padding: 0 10px; max-width: 60vw; height: 28px !important; font-size: 12px !important; }
+    .bhh-lok { padding: 0 14px 0 11px; max-width: calc(100vw - 90px); height: 36px !important; font-size: 13px !important; }   /* (1 Des e) */
     .bhh-lok span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .bhh-cari { width: 36px; justify-content: center; padding: 0; font-size: 17px; }
     .bhh-bar.padat .bhh-lok, .bhh-bar.padat .bhh-cari { background: rgba(255, 255, 255, .16); }
     .bhh-lok:focus-visible, .bhh-cari:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
     .bhh { position: relative; width: 100%; aspect-ratio: 6 / 5; max-height: 460px; background: #FF8A2A; overflow: hidden; }
-    .bhh::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 96px; z-index: 1; pointer-events: none; background: linear-gradient(rgba(0, 0, 0, .38), rgba(0, 0, 0, 0)); }
+    .bhh::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 72px; z-index: 1; pointer-events: none; background: linear-gradient(rgba(0, 0, 0, .38), rgba(0, 0, 0, 0)); }
     .bhh-rel { display: flex; width: 100%; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
     .bhh-rel::-webkit-scrollbar { display: none; }
     .bhh-rel img { flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; scroll-snap-align: center; display: block; }
-    .bhh-dots { position: absolute; right: 18px; bottom: 76px; z-index: 2; display: flex; gap: 5px; }
+    .bhh-dots { position: absolute; right: 18px; bottom: 14px; z-index: 2; display: flex; gap: 5px; }
     .bhh-dots span { width: 6px; height: 6px; border-radius: 99px; background: rgba(255, 255, 255, .6); transition: width .25s; }
     .bhh-dots span.on { width: 18px; background: #fff; }
     /* kartu sapaan menumpang di bawah gambar */
-    #page-home.bhh-aktif .bh-head { background: #fff !important; color: #1F1611 !important; margin: -26px 0 0 !important; padding: 18px 16px 4px !important; border-radius: 24px 24px 0 0 !important; box-shadow: 0 -8px 18px rgba(40, 20, 0, .10) !important; z-index: 1; overflow: visible !important; }
+    #page-home.bhh-aktif .bh-head { background: #fff !important; color: #1F1611 !important; margin: 0 !important; padding: 18px 16px 4px !important; border-radius: 24px 24px 0 0 !important; box-shadow: 0 -8px 18px rgba(40, 20, 0, .10) !important; z-index: 1; overflow: visible !important; }
     #page-home.bhh-aktif .bh-head::after, #page-home.bhh-aktif .bh-bulat, #page-home.bhh-aktif .bh-maskot, #page-home.bhh-aktif .bh-lokasi { display: none !important; }
     #page-home.bhh-aktif .bh-top { justify-content: flex-end; margin-bottom: -26px; }
     #page-home.bhh-aktif .bh-sapa { min-height: 0 !important; margin-top: 0 !important; padding-right: 118px; }
@@ -22684,18 +22698,18 @@ body.gm-terkunci { overflow: hidden; }
     .bhl-grid .bh-s:active { background: #FFF1E5 !important; }
     /* ---------- (1 Des 2026, c) NGOJEK: peta lebar sampai atas, tombol mengambang, lembar bawah putih ----------
        Hanya Ngojek (#ride-wrap.rr-ojek) dan hanya tahap rute (peta + tarif). Tahap cari lokasi tetap seperti biasa.
-       Browser lama tanpa dukungan :has() tetap memakai tampilan lama. */
+       (1 Des d) Dinyalakan lewat kelas .pg-ojek-rute dari window.rrOjekLayar(), tanpa :has(), agar jalan di semua HP. */
     .rr-o-kembali { display: none; }
-    #page-service-form:has(#ride-wrap.rr-ojek #mode-maps-container.rr-rute) > .sub-header { display: none !important; }
-    #page-service-form:has(#ride-wrap.rr-ojek #mode-maps-container.rr-rute) > div:not(.sub-header) { padding: 0 !important; }
-    #ride-wrap.rr-ojek:has(#mode-maps-container.rr-rute) { padding: 0 !important; margin: 0 !important; border: 0 !important; box-shadow: none !important; background: transparent !important; }
-    #ride-wrap.rr-ojek #mode-maps-container.rr-rute { position: fixed; top: 0; left: 0; right: 0; max-width: var(--max-width, 480px); margin: 0 auto; height: 62vh; min-height: 330px; border-radius: 0; border: 0; z-index: 1; }
-    #ride-wrap.rr-ojek:has(#mode-maps-container.rr-rute) .rr-o-kembali { display: grid; place-items: center; position: fixed; z-index: 6; top: max(14px, env(safe-area-inset-top)); left: max(14px, calc(50% - var(--max-width, 480px) / 2 + 14px)); width: 46px; height: 46px; border-radius: 50%; border: 0; background: #fff; color: #1F1611; font-size: 22px; box-shadow: 0 4px 14px rgba(0, 0, 0, .16); cursor: pointer; }
-    #ride-wrap.rr-ojek:has(#mode-maps-container.rr-rute) .rr-ganti { position: fixed; z-index: 6; top: max(14px, env(safe-area-inset-top)); left: max(70px, calc(50% - var(--max-width, 480px) / 2 + 70px)); height: 46px; margin: 0 !important; padding: 0 16px !important; border-radius: 99px !important; background: #fff !important; color: #C2410C !important; font-size: 14px !important; font-weight: 800 !important; box-shadow: 0 4px 14px rgba(0, 0, 0, .16); }
-    #ride-wrap.rr-ojek #mode-maps-container.rr-rute .rr-float { top: 72px; }
-    #ride-wrap.rr-ojek:has(#mode-maps-container.rr-rute) #route-summary { position: relative; z-index: 2; margin: calc(62vh - 24px) 0 0 !important; min-height: calc(38vh + 24px); box-sizing: border-box; border: 0 !important; border-radius: 24px 24px 0 0 !important; padding: 10px 16px max(20px, env(safe-area-inset-bottom)) !important; box-shadow: 0 -6px 20px rgba(0, 0, 0, .08) !important; background: #fff !important; }
-    #ride-wrap.rr-ojek:has(#mode-maps-container.rr-rute) #route-summary::before { content: ""; display: block; width: 44px; height: 5px; border-radius: 99px; background: #E3D6CA; margin: 0 auto 12px; }
-    #ride-wrap.rr-ojek:has(#mode-maps-container.rr-rute) #loading-route { position: relative; z-index: 2; margin-top: calc(62vh - 24px) !important; }
+    #page-service-form.pg-ojek-rute > .sub-header { display: none !important; }
+    #page-service-form.pg-ojek-rute > div:not(.sub-header) { padding: 0 !important; }
+    #page-service-form.pg-ojek-rute #ride-wrap.rr-ojek { padding: 0 !important; margin: 0 !important; border: 0 !important; box-shadow: none !important; background: transparent !important; }
+    #page-service-form.pg-ojek-rute #ride-wrap.rr-ojek #mode-maps-container.rr-rute { position: fixed; top: 0; left: 0; right: 0; max-width: var(--max-width, 480px); margin: 0 auto; height: 62vh; min-height: 330px; border-radius: 0; border: 0; z-index: 1; }
+    #page-service-form.pg-ojek-rute #ride-wrap.rr-ojek .rr-o-kembali { display: grid; place-items: center; position: fixed; z-index: 6; top: max(14px, env(safe-area-inset-top)); left: max(14px, calc(50% - var(--max-width, 480px) / 2 + 14px)); width: 46px; height: 46px; border-radius: 50%; border: 0; background: #fff; color: #1F1611; font-size: 22px; box-shadow: 0 4px 14px rgba(0, 0, 0, .16); cursor: pointer; }
+    #page-service-form.pg-ojek-rute #ride-wrap.rr-ojek .rr-ganti { position: fixed; z-index: 6; top: max(14px, env(safe-area-inset-top)); left: max(70px, calc(50% - var(--max-width, 480px) / 2 + 70px)); height: 46px; margin: 0 !important; padding: 0 16px !important; border-radius: 99px !important; background: #fff !important; color: #C2410C !important; font-size: 14px !important; font-weight: 800 !important; box-shadow: 0 4px 14px rgba(0, 0, 0, .16); }
+    #page-service-form.pg-ojek-rute #ride-wrap.rr-ojek #mode-maps-container .rr-float { top: 72px; }
+    #page-service-form.pg-ojek-rute #ride-wrap.rr-ojek #route-summary { position: relative; z-index: 2; margin: calc(62vh - 24px) 0 0 !important; min-height: calc(38vh + 24px); box-sizing: border-box; border: 0 !important; border-radius: 24px 24px 0 0 !important; padding: 10px 16px max(20px, env(safe-area-inset-bottom)) !important; box-shadow: 0 -6px 20px rgba(0, 0, 0, .08) !important; background: #fff !important; }
+    #page-service-form.pg-ojek-rute #ride-wrap.rr-ojek #route-summary::before { content: ""; display: block; width: 44px; height: 5px; border-radius: 99px; background: #E3D6CA; margin: 0 auto 12px; }
+    #page-service-form.pg-ojek-rute #ride-wrap.rr-ojek #loading-route { position: relative; z-index: 2; margin-top: calc(62vh - 24px) !important; }
     #ride-wrap.rr-ojek .rr-o-kembali:focus-visible, #ride-wrap.rr-ojek .rr-ganti:focus-visible { outline: 3px solid #FFB27A; outline-offset: 2px; }
     /* ---------- 4. KOTAK CHAT ADMIN: putih bergaris ---------- */
     #page-home .pc-etalase { background: #fff !important; border: 1.5px solid #F6C7A3 !important; border-radius: 24px; }
@@ -22928,7 +22942,7 @@ body.gm-terkunci { overflow: hidden; }
         const cari = el('button', 'bhh-cari'); cari.type = 'button'; cari.setAttribute('aria-label', 'Cari menu atau warung');
         const ikC = el('i', 'ph-bold ph-magnifying-glass'); ikC.setAttribute('aria-hidden', 'true'); cari.appendChild(ikC);
         cari.addEventListener('click', () => { if (typeof window.openSearchModal === 'function') window.openSearchModal(); });
-        const kiri = el('div', 'bhh-kiri'); kiri.append(logo, lok);   // (1 Des 2026, c) badge lokasi di bawah tulisan PROJEKGO
+        const kiri = el('div', 'bhh-kiri'); kiri.append(lok);   // (1 Des 2026, e) tulisan PROJEKGO dihapus, hanya lokasi
         bar.append(kiri, cari);
         const hero = el('div', 'bhh'); hero.id = 'bhh'; hero.hidden = true; hero.setAttribute('aria-roledescription', 'carousel'); hero.setAttribute('aria-label', 'Info ProjekGo');
         const rel = el('div', 'bhh-rel'); const dots = el('div', 'bhh-dots'); dots.setAttribute('aria-hidden', 'true');
