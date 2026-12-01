@@ -5927,6 +5927,8 @@ body.gm-terkunci { overflow: hidden; }
 
         // FUNGSI LOGIN OTOMATIS DI BELAKANG LAYAR (SEKALI LOGIN UNTUK SELAMANYA)
         onAuthStateChanged(auth, (user) => {
+            // (1 Des 2026) warung uji: saring ulang setiap akun berganti
+            if (window.__saringWarungUji) window.__saringWarungUji();
             // Sisa sesi selain Google (misalnya anonim) dikeluarkan: pelanggan wajib masuk dengan Google.
             if (user && !(user.providerData || []).some(p => p.providerId === 'google.com')) {
                 signOut(auth).catch(() => {});
@@ -14297,13 +14299,37 @@ body.gm-terkunci { overflow: hidden; }
             if (isVendorsReady && isProductsReady && isCategoriesReady && sidikWarungBuka() !== __sidikWarungBuka) checkAndRenderAll();
         });
 
+        // ===== (1 Des 2026) WARUNG UJI =====
+        // Warung dengan field uji == true (diisi admin lewat Firebase Console) TIDAK tampil ke pelanggan,
+        // begitu juga semua menunya. Hanya akun Google yang Gmail-nya sama dengan field "email" warung itu
+        // (akun uji sendiri) yang tetap melihatnya, supaya warung uji tetap bisa dicoba memesan.
+        let __vendorSemua = [], __produkSemua = [];
+        const __gmailPenonton = () => {
+            try { const u = auth.currentUser; return (u && u.email) ? String(u.email).toLowerCase() : ''; } catch (e) { return ''; }
+        };
+        function saringWarungUji() {
+            const saya = __gmailPenonton();
+            const tersembunyi = __vendorSemua.filter(v => v.uji === true
+                && !(saya && String(v.email || '').toLowerCase() === saya));
+            const idSembunyi = new Set(tersembunyi.map(v => v.id));
+            const namaSembunyi = new Set(tersembunyi.map(v => v.nama_warung).filter(Boolean));
+            allVendors = __vendorSemua.filter(v => !idSembunyi.has(v.id));
+            rawProducts = __produkSemua.filter(p => !idSembunyi.has(p.vendor_id)
+                && !(!p.vendor_id && namaSembunyi.has(p.vendor_name)));
+        }
+        window.__saringWarungUji = () => {
+            saringWarungUji();
+            if (isVendorsReady && isProductsReady && isCategoriesReady) checkAndRenderAll();
+        };
+        // ===== AKHIR WARUNG UJI =====
+
         // 3. GANTI KESELURUHAN FUNGSI loadData() LAMA DENGAN METODE REALTIME (ONSNAPSHOT)
         // --- OPTIMASI HEMAT KUOTA FIREBASE + UPDATE REALTIME ---
         function loadData() {
             try {
                 // 1. Pantau Perubahan (Realtime) Koleksi Warung / Vendors
                 onSnapshot(collection(db, "vendors"), (snapshot) => {
-                    allVendors = [];
+                    __vendorSemua = [];   // (1 Des 2026) disaring dulu oleh saringWarungUji()
                     snapshot.forEach(doc => {
                         let d = doc.data();
                         d.shop_photo = fixImgUrl(d.shop_photo);
@@ -14322,9 +14348,10 @@ body.gm-terkunci { overflow: hidden; }
                         
                         // status_asli = status dari tombol buka/tutup admin, disimpan terpisah karena
                         // v.status ditimpa oleh jam operasional di renderWarungList
-                        allVendors.push({id: doc.id, ...d, status_asli: d.status || 'BUKA'});
+                        __vendorSemua.push({id: doc.id, ...d, status_asli: d.status || 'BUKA'});
                     });
                     
+                    saringWarungUji();   // (1 Des 2026) warung uji tidak ikut tampil
                     isVendorsReady = true;
                     checkAndRenderAll(); // Langsung ubah UI jika ada warung buka/tutup
                 }, (error) => {
@@ -14334,13 +14361,14 @@ body.gm-terkunci { overflow: hidden; }
 
                 // 2. Pantau Perubahan (Realtime) Koleksi Produk / Menu
                 onSnapshot(collection(db, "products"), (snapshot) => {
-                    rawProducts = [];
+                    __produkSemua = [];   // (1 Des 2026) disaring dulu oleh saringWarungUji()
                     snapshot.forEach(doc => {
                         let d = doc.data();
                         d.foto_url = fixImgUrl(d.foto_url);
-                        rawProducts.push({id: doc.id, ...d});
+                        __produkSemua.push({id: doc.id, ...d});
                     });
                     
+                    saringWarungUji();   // (1 Des 2026) menu warung uji tidak ikut tampil
                     isProductsReady = true;
                     checkAndRenderAll(); // Langsung ubah UI jika ada harga berubah/menu habis
                 }, (error) => {
