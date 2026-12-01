@@ -2407,6 +2407,25 @@ body.gm-terkunci { overflow: hidden; }
 .gm-identitas b.j { display: flex; align-items: center; gap: 6px; color: #1E6B34; font-size: 12.5px; }
 .gm-identitas .p1 { margin-top: 4px; padding: 8px 10px; border-radius: 10px; background: #FFF4EC; color: #5A3410; font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { .gm-an-lewat, .gm-an-goyang, .gm-an-roda, .gm-panel { animation: none; } .gm-an-lewat { transform: translateX(300px); } }
+/* (1 Des 2026) halaman masuk baru (gaya ilustrasi, warna ProjekGo) */
+.gm2 { background: #fff; min-height: 100vh; min-height: 100dvh; }
+.gm2-atas { position: relative; background: #FF6A00; color: #fff; display: flex; flex-direction: column; align-items: center; text-align: center; padding: max(22px, env(safe-area-inset-top)) 24px 84px; overflow: hidden; }
+.gm2-pola { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .16; pointer-events: none; }
+.gm2-merek { position: relative; align-self: flex-start; display: flex; align-items: center; gap: 10px; }
+.gm2-merek img { width: 38px; height: 38px; border-radius: 12px; object-fit: cover; background: #fff; }
+.gm2-merek b { font-size: 18px; font-weight: 800; letter-spacing: .08em; }
+.gm2-lingkar { position: relative; width: min(62vw, 250px); aspect-ratio: 1; margin: 22px 0 18px; border-radius: 50%; background: #FFF1E5; border: 6px solid rgba(255,255,255,.55); display: grid; place-items: center; overflow: hidden; animation: gmNaik .6s cubic-bezier(.2,.8,.2,1) both; }
+.gm2-lingkar img { width: 84%; height: 84%; object-fit: contain; }
+.gm2-judul { position: relative; margin: 0; font-size: 28px; line-height: 1.2; font-weight: 800; letter-spacing: -.01em; }
+.gm2-sub { position: relative; margin: 8px 0 0; font-size: 14px; font-weight: 600; opacity: .95; }
+.gm2-gelombang { position: absolute; left: 0; bottom: -1px; width: 100%; height: 70px; }
+.gm2-panel { background: #fff !important; border-radius: 0 !important; padding: 6px 24px max(24px, env(safe-area-inset-bottom)) !important; animation: none !important; gap: 14px !important; }
+.gm2-ajak { text-align: center; font-size: 14.5px !important; line-height: 1.5 !important; font-weight: 600; color: #4A3F37 !important; }
+.gm2-gbtn { background: #FF6A00 !important; color: #fff !important; border-radius: 99px !important; box-shadow: 0 8px 20px rgba(255,106,0,.32) !important; margin-top: 2px !important; }
+.gm2-g { width: 30px; height: 30px; border-radius: 50%; background: #fff; display: grid; place-items: center; flex: none; }
+.gm2-aman { justify-content: center; color: #2E7D32 !important; text-align: center; }
+.gm2-kecil { color: #6B5D51 !important; margin-top: 0 !important; }
+@media (prefers-reduced-motion: reduce) { .gm2-lingkar { animation: none; } }
 </style>
     <!-- ===== CHAT PELANGGAN ↔ ADMIN + BERANDA FOKUS LAYANAN (v2, 7 Nov 2026) ===== -->
     <style>
@@ -2524,6 +2543,7 @@ body.gm-terkunci { overflow: hidden; }
         .pc-wa i { font-size: 18px; }
         .pc-ik { width: 40px; height: 40px; border-radius: 12px; border: 0; background: transparent; color: #FFFFFF; display: grid; place-items: center; cursor: pointer; font-size: 22px; flex: none; padding: 0; }
         .pc-isi { flex: 1; min-height: 0; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 6px; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+        .pc-isi > * { flex-shrink: 0; }   /* (1 Des 2026) kartu pesanan (overflow:hidden) tidak ikut menyusut saat chat makin panjang */
         /* Pesan menempel di bawah (dekat kolom tulis), seperti WhatsApp */
         #pc-daftar { margin-top: auto; display: flex; flex-direction: column; gap: 6px; }
         .pc-info { align-self: center; max-width: 92%; text-align: center; font-size: 11.5px; font-weight: 600; line-height: 1.45; color: #6B4E12; background: #FFF4D6; padding: 6px 10px; border-radius: 8px; }
@@ -3797,36 +3817,22 @@ body.gm-terkunci { overflow: hidden; }
 
     <!-- ===== GERBANG MASUK GOOGLE (4d, 4 Nov 2026): Selamat datang -> Lengkapi data -> aplikasi ===== -->
     <div id="gm-gerbang" role="dialog" aria-modal="true" aria-label="Masuk ke ProjekGo">
-        <div class="gm-sambut" id="gm-sambut" hidden>
-            <span class="gm-bulat1" aria-hidden="true"></span><span class="gm-bulat2" aria-hidden="true"></span>
-            <div class="gm-merek">
-                <img src="https://i.ibb.co.com/84PCGFDm/Whats-App-Image-2026-01-29-at-10-12-08.jpg" alt="Logo ProjekGo">
-                <b>PROJEKGO</b>
-                <span>Delivery lokal Gombong juga bisa keren</span>
+        <!-- (1 Des 2026) HALAMAN MASUK BARU: latar oranye bermotif, maskot dalam lingkaran, gelombang putih, tombol Google besar.
+             Tombol tetap id gm-btn-google + gmMasukGoogle() (logika masuk tidak berubah). -->
+        <div class="gm-sambut gm2" id="gm-sambut" hidden>
+            <div class="gm2-atas">
+                <svg class="gm2-pola" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><defs><pattern id="gm2-pola" width="96" height="96" patternUnits="userSpaceOnUse"><g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="30" r="6"/><circle cx="38" cy="30" r="6"/><path d="M14 30h8l6-10h7l3 10"/><path d="M70 8c-6 0-10 4-10 9 0 7 10 15 10 15s10-8 10-15c0-5-4-9-10-9z"/><path d="M56 62h22v18H56zM60 62v-4a7 7 0 0 1 14 0v4"/><path d="M12 70l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#gm2-pola)"/></svg>
+                <div class="gm2-merek"><img src="https://i.ibb.co.com/84PCGFDm/Whats-App-Image-2026-01-29-at-10-12-08.jpg" alt="Logo ProjekGo"><b>PROJEKGO</b></div>
+                <div class="gm2-lingkar"><img src="https://i.ibb.co.com/SDtKrDdz/Desain-tanpa-judul-31.png" alt="" loading="eager"></div>
+                <h1 class="gm2-judul">Selamat Datang di ProjekGo</h1>
+                <p class="gm2-sub">Delivery lokal Gombong–Kebumen juga bisa keren</p>
+                <svg class="gm2-gelombang" viewBox="0 0 390 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 C 90 0, 170 70, 260 36 S 360 10, 390 26 L390 90 L0 90 Z" fill="#FFE2CC"/><path d="M0 56 C 100 18, 180 84, 270 50 S 360 30, 390 44 L390 90 L0 90 Z" fill="#fff"/></svg>
             </div>
-            <div class="gm-jalan" aria-hidden="true">
-                <svg viewBox="0 0 430 40" preserveAspectRatio="xMinYMid meet">
-                    <g class="gm-an-lewat">
-                        <g class="gm-an-goyang">
-                            <rect x="0" y="6" width="18" height="16" rx="4" fill="#FF6600"/>
-                            <path d="M6 18V10h3a2.2 2.2 0 0 1 0 4.4H6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-                            <path d="M6 30 Q7 22 18 22 L36 22 Q41 22 43 26 L48 30 Z" fill="#1F1611"/>
-                            <line x1="47" y1="12" x2="52" y2="34" stroke="#1F1611" stroke-width="2.6" stroke-linecap="round"/>
-                            <line x1="44" y1="11" x2="52" y2="10" stroke="#1F1611" stroke-width="2.6" stroke-linecap="round"/>
-                            <path d="M24 22 L29 8 Q31 4 35 5 L46 12 L44 14 L35 10 L32 22 Z" fill="#FF6600"/>
-                            <circle cx="33" cy="1" r="5.5" fill="#1F1611"/>
-                        </g>
-                        <g><circle cx="14" cy="34" r="6.5" fill="#1F1611"/><g class="gm-an-roda"><circle cx="14" cy="34" r="4" fill="none" stroke="transparent"/><line x1="14" y1="30" x2="14" y2="38" stroke="#fff" stroke-width="1.4"/></g></g>
-                        <g><circle cx="52" cy="34" r="6.5" fill="#1F1611"/><g class="gm-an-roda"><circle cx="52" cy="34" r="4" fill="none" stroke="transparent"/><line x1="52" y1="30" x2="52" y2="38" stroke="#fff" stroke-width="1.4"/></g></g>
-                    </g>
-                </svg>
-            </div>
-            <section class="gm-panel">
-                <h1>Selamat datang!</h1>
-                <p>Pesan makanan dari warung terdekat atau kirim barang, diantar kurir lokal ProjekGo. Masuk dulu ya, cukup sekali.</p>
-                <button type="button" class="gm-gbtn" id="gm-btn-google" onclick="gmMasukGoogle()"><svg width="22" height="22" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg> Masuk dengan Google</button>
-                <div class="gm-aman"><i class="ph-bold ph-shield-check" style="font-size:18px;"></i> Tanpa kata sandi. Akun Anda terlindungi Google.</div>
-                <p class="gm-kecil">Dengan masuk, Anda menyetujui syarat layanan dan kebijakan privasi ProjekGo.</p>
+            <section class="gm-panel gm2-panel">
+                <p class="gm2-ajak">Pesan makanan dari warung terdekat atau kirim barang, diantar kurir lokal ProjekGo. Masuk dulu ya, cukup sekali.</p>
+                <button type="button" class="gm-gbtn gm2-gbtn" id="gm-btn-google" onclick="gmMasukGoogle()"><span class="gm2-g"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg></span> Masuk dengan Google</button>
+                <div class="gm-aman gm2-aman"><i class="ph-bold ph-shield-check" style="font-size:18px;"></i> Tanpa kata sandi. Nomormu tidak dibagikan ke rider.</div>
+                <p class="gm-kecil gm2-kecil">Dengan masuk, Anda menyetujui syarat layanan dan kebijakan privasi ProjekGo.</p>
             </section>
         </div>
 
@@ -10108,8 +10114,8 @@ body.gm-terkunci { overflow: hidden; }
                             <i class="ph-fill ph-shopping-cart" style="font-size: 60px; color: var(--primary);"></i>
                         </div>
                         <h3 style="font-size: 18px; font-weight: 800; color: var(--dark); margin: 0 0 10px 0;">Keranjang Masih Kosong</h3>
-                        <p style="font-size: 13px; color: #666; line-height: 1.5; margin: 0;">keranjang kamu belum terisi nih.<br>yuk gas, agar projekgo bisa anter dengan cepat dan tepat 🛵💨</p>
-                        <button onclick="openPage('home')" style="margin-top: 25px; background: var(--primary); color: white; border: none; padding: 12px 24px; border-radius: 20px; font-weight: 800; font-size: 14px; cursor: pointer; box-shadow: 0 4px 15px rgba(255, 102, 0, 0.3); transition: transform 0.2s;" onmousedown="this.style.transform='scale(0.95)'" onmouseup="this.style.transform='scale(1)'">Mulai Belanja</button>
+                        <p style="font-size: 14px; color: #666; line-height: 1.5; margin: 0;">keranjang kamu belum terisi nih.<br>yuk gas, agar projekgo bisa anter dengan cepat dan tepat 🛵💨</p>
+                        <button onclick="openPage('home')" style="margin-top: 25px; background: var(--primary); color: white; border: none; padding: 12px 24px; border-radius: 20px; font-weight: 800; font-size: 15px; cursor: pointer; box-shadow: 0 4px 15px rgba(255, 102, 0, 0.3); transition: transform 0.2s;" onmousedown="this.style.transform='scale(0.95)'" onmouseup="this.style.transform='scale(1)'">Mulai Belanja</button>
                     </div>
                 `;
                 document.getElementById('my-cart-total-price').innerText = "Rp0";
@@ -10188,15 +10194,15 @@ body.gm-terkunci { overflow: hidden; }
 
                 html += `
                 <div class="kr-card"${vendorClosed ? ' style="border-color:#eee;"' : ''}>
-                    ${vendorClosed ? `<div style="display:flex; align-items:center; gap:8px; background:#FFEBEE; color:#B71C1C; font-size:11.5px; font-weight:700; line-height:1.4; padding:9px 14px;"><i class="ph-fill ph-moon-stars" style="font-size:16px; flex-shrink:0;"></i><span>Warung sedang tutup. Menu ini tidak ikut checkout.</span></div>` : ''}
+                    ${vendorClosed ? `<div style="display:flex; align-items:center; gap:8px; background:#FFEBEE; color:#B71C1C; font-size:12.5px; font-weight:700; line-height:1.4; padding:9px 14px;"><i class="ph-fill ph-moon-stars" style="font-size:17.5px; flex-shrink:0;"></i><span>Warung sedang tutup. Menu ini tidak ikut checkout.</span></div>` : ''}
                     <div class="kr-head"${vendorClosed ? ' style="opacity:0.55;"' : ''}>
                         <input type="checkbox" class="kr-cb" aria-label="Pilih semua menu dari ${esc(vendor)}"
                                onchange="toggleSelectVendor(this, uiVal(${uiRef(vendor)}))" ${allVendorItemsChecked ? 'checked' : ''} ${vendorClosed ? 'disabled' : ''}>
                         <div onclick="openVendorPage(uiVal(${refVendorId}))" style="display:flex; align-items:center; gap:10px; flex:1; min-width:0; cursor:pointer;">
                             <div class="kr-logo">${esc(inisial)}${logoUrl ? `<img src="${esc(logoUrl)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</div>
                             <div style="flex:1; min-width:0;">
-                                <div style="font-size:14px; font-weight:800; color:var(--dark); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(vendor)}</div>
-                                <div style="font-size:11px; color:#888; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${lokasi ? esc(lokasi) + ' · ' : ''}${items.length} porsi</div>
+                                <div style="font-size:15px; font-weight:800; color:var(--dark); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(vendor)}</div>
+                                <div style="font-size:12px; color:#888; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${lokasi ? esc(lokasi) + ' · ' : ''}${items.length} porsi</div>
                             </div>
                             <span class="kr-status" style="${vendorClosed ? 'background:#ECE7E2; color:#5A5A60;' : 'background:#DDF3E2; color:#1B6E2F;'}">${vendorClosed ? 'Tutup' : 'Buka'}</span>
                         </div>
@@ -10223,12 +10229,12 @@ body.gm-terkunci { overflow: hidden; }
                             ${promo && promo.promo && !itemClosed ? `<span class="kr-diskon">-${promo.persen}%</span>` : ''}
                         </div>
                         <div style="flex:1; min-width:0;">
-                            <div style="font-size:13.5px; font-weight:700; color:#222; line-height:1.3;">${esc(item.nama)}</div>
-                            ${metaText ? `<div style="font-size:11px; color:#E65100; margin-top:2px; line-height:1.35;">${esc(metaText)}</div>` : ''}
+                            <div style="font-size:14.5px; font-weight:700; color:#222; line-height:1.3;">${esc(item.nama)}</div>
+                            ${metaText ? `<div style="font-size:12px; color:#E65100; margin-top:2px; line-height:1.35;">${esc(metaText)}</div>` : ''}
                             <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:8px; margin-top:8px;">
                                 <div>
-                                    ${promo ? `<div style="font-size:11px; color:#aaa; text-decoration:line-through;">Rp ${(item.totalPrice + promo.hemat * item.qty).toLocaleString('id-ID')}</div>` : ''}
-                                    <div style="font-size:15px; font-weight:800; color:${promo && promo.promo ? '#D32F2F' : '#111'};">Rp ${item.totalPrice.toLocaleString('id-ID')}</div>
+                                    ${promo ? `<div style="font-size:12px; color:#aaa; text-decoration:line-through;">Rp ${(item.totalPrice + promo.hemat * item.qty).toLocaleString('id-ID')}</div>` : ''}
+                                    <div style="font-size:16px; font-weight:800; color:${promo && promo.promo ? '#D32F2F' : '#111'};">Rp ${item.totalPrice.toLocaleString('id-ID')}</div>
                                 </div>
                                 <div class="kr-step">
                                     <button type="button" onclick="updateMyCartQty(uiVal(${refKey}), -1)" aria-label="${item.qty === 1 ? 'Hapus menu' : 'Kurangi jumlah'}"><i class="ph-bold ${item.qty === 1 ? 'ph-trash' : 'ph-minus'}"></i></button>
@@ -10253,8 +10259,8 @@ body.gm-terkunci { overflow: hidden; }
             // Tambahan ongkir bila pesan dari lebih dari 1 warung
             if (vendorNames.length > 1) {
                 html += `
-                <div style="display:flex; align-items:flex-start; gap:8px; margin:12px 12px 0; padding:10px 12px; border-radius:12px; background:#E0F7F4; color:#00695C; font-size:11.5px; font-weight:600; line-height:1.45;">
-                    <i class="ph-fill ph-info" style="font-size:16px; flex-shrink:0; margin-top:1px;"></i>
+                <div style="display:flex; align-items:flex-start; gap:8px; margin:12px 12px 0; padding:10px 12px; border-radius:12px; background:#E0F7F4; color:#00695C; font-size:12.5px; font-weight:600; line-height:1.45;">
+                    <i class="ph-fill ph-info" style="font-size:17.5px; flex-shrink:0; margin-top:1px;"></i>
                     <span>Pesan dari ${vendorNames.length} warung: ada tambahan ongkir Rp 3.000 untuk tiap warung tambahan. Tetap lebih hemat.</span>
                 </div>`;
             }
@@ -10638,8 +10644,8 @@ body.gm-terkunci { overflow: hidden; }
                 pesananHtml += `
                 <div style="${idx > 0 ? 'margin-top:14px; padding-top:12px; border-top:4px solid #F4F4F6;' : ''}">
                     <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:2px;">
-                        <div style="display:flex; align-items:center; gap:6px; min-width:0; font-size:13px; font-weight:800; color:#555;">
-                            <i class="ph-fill ph-storefront" style="color:#FF6600; font-size:16px; flex-shrink:0;"></i>
+                        <div style="display:flex; align-items:center; gap:6px; min-width:0; font-size:14px; font-weight:800; color:#555;">
+                            <i class="ph-fill ph-storefront" style="color:#FF6600; font-size:17.5px; flex-shrink:0;"></i>
                             <span style="white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(vendor)}</span>
                         </div>
                         <button type="button" class="ck-link" onclick="openVendorPage(uiVal(${uiRef(targetVendorId)}))"><i class="ph-bold ph-plus"></i> Tambah</button>
@@ -10655,13 +10661,13 @@ body.gm-terkunci { overflow: hidden; }
                     pesananHtml += `
                     <div class="ck-item">
                         <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px;">
-                            <div style="min-width:0; font-size:13.5px; font-weight:700; color:#222; line-height:1.35;">${esc(item.nama)}${promo && promo.promo ? ' <span class="ck-promo">Promo</span>' : ''}</div>
+                            <div style="min-width:0; font-size:14.5px; font-weight:700; color:#222; line-height:1.35;">${esc(item.nama)}${promo && promo.promo ? ' <span class="ck-promo">Promo</span>' : ''}</div>
                             <div style="text-align:right; flex-shrink:0;">
-                                ${promo ? `<div style="font-size:11px; color:#aaa; text-decoration:line-through;">${rp(item.totalItemPrice + promo.hemat * item.qty)}</div>` : ''}
-                                <div style="font-size:14px; font-weight:800; color:${promo && promo.promo ? '#D32F2F' : 'var(--dark)'};">${rp(item.totalItemPrice)}</div>
+                                ${promo ? `<div style="font-size:12px; color:#aaa; text-decoration:line-through;">${rp(item.totalItemPrice + promo.hemat * item.qty)}</div>` : ''}
+                                <div style="font-size:15px; font-weight:800; color:${promo && promo.promo ? '#D32F2F' : 'var(--dark)'};">${rp(item.totalItemPrice)}</div>
                             </div>
                         </div>
-                        ${metaText ? `<div style="font-size:11px; color:#E65100; background:#FFF6EE; padding:4px 8px; border-radius:8px; margin-top:5px; line-height:1.35;">${esc(metaText)}</div>` : ''}
+                        ${metaText ? `<div style="font-size:12px; color:#E65100; background:#FFF6EE; padding:4px 8px; border-radius:8px; margin-top:5px; line-height:1.35;">${esc(metaText)}</div>` : ''}
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
                             <button type="button" class="ck-catatan" onclick="promptNote(uiVal(${refKey}))"><i class="ph-bold ph-pencil-simple"></i> ${metaText ? 'Ubah catatan' : 'Catatan'}</button>
                             <div class="kr-step">
@@ -10687,10 +10693,10 @@ body.gm-terkunci { overflow: hidden; }
             }
 
             let deliveryCostHtml = `
-                <div id="cek-ongkir-container" style="display:none; background:#FFF3E0; color:#E65100; font-size:11px; padding:12px; margin-top:15px; border-radius:12px; border: 1px solid #FFE0B2; flex-direction:column; gap:10px;">
+                <div id="cek-ongkir-container" style="display:none; background:#FFF3E0; color:#E65100; font-size:12px; padding:12px; margin-top:15px; border-radius:12px; border: 1px solid #FFE0B2; flex-direction:column; gap:10px;">
                     <span style="line-height:1.4; color: #000000; font-weight: 500;">Atau mau cek Ongkirnya dulu juga bisa banget?</span>
-                    <button onclick="cekOngkirDulu()" style="background:#25D366; color:white; border:none; padding:10px 14px; border-radius:10px; font-weight:800; font-size:12px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; box-shadow: 0 4px 10px rgba(37,211,102,0.2); width:100%;">
-                        <i class="ph-fill ph-whatsapp-logo" style="font-size:16px;"></i> Cek Ongkir Dulu
+                    <button onclick="cekOngkirDulu()" style="background:#25D366; color:white; border:none; padding:10px 14px; border-radius:10px; font-weight:800; font-size:13px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; box-shadow: 0 4px 10px rgba(37,211,102,0.2); width:100%;">
+                        <i class="ph-fill ph-whatsapp-logo" style="font-size:17.5px;"></i> Cek Ongkir Dulu
                     </button>
                 </div>
             `;
@@ -10702,8 +10708,8 @@ body.gm-terkunci { overflow: hidden; }
                     <div class="ck-sec" style="margin-top:0;">
                         ${kepala('Info pemesanan')}
                         <div style="background:#E8F5E9; padding:14px; border-radius:12px; border:1px solid #C8E6C9;">
-                            <div style="font-weight:800; color:#2E7D32; font-size:14px; margin-bottom:4px;">Makan di tempat</div>
-                            <div style="font-size:13px; color:#1B5E20;">Kamu memesan untuk <b>meja ${esc(tableNumber)}</b></div>
+                            <div style="font-weight:800; color:#2E7D32; font-size:15px; margin-bottom:4px;">Makan di tempat</div>
+                            <div style="font-size:14px; color:#1B5E20;">Kamu memesan untuk <b>meja ${esc(tableNumber)}</b></div>
                         </div>
                     </div>
                 `;
@@ -10722,10 +10728,10 @@ body.gm-terkunci { overflow: hidden; }
                             <div class="ck-alamat" role="button" tabindex="0" onclick="window.openLocationSearchModal()" onkeydown="if(event.key==='Enter') window.openLocationSearchModal()">
                                 <div class="ck-alamat-ic"><i class="ph-fill ph-map-pin"></i></div>
                                 <div style="flex:1; min-width:0;">
-                                    <span id="checkout-maps-search-title" style="display:block; color:var(--dark); font-size:14px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Mencari lokasi saat ini...</span>
-                                    <span id="checkout-maps-search-desc" style="display:block; color:#888; font-size:11.5px; line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">Mohon tunggu sebentar</span>
+                                    <span id="checkout-maps-search-title" style="display:block; color:var(--dark); font-size:15px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Mencari lokasi saat ini...</span>
+                                    <span id="checkout-maps-search-desc" style="display:block; color:#888; font-size:12.5px; line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">Mohon tunggu sebentar</span>
                                 </div>
-                                <span style="font-size:12.5px; font-weight:800; color:#E85300; flex-shrink:0;">Ubah</span>
+                                <span style="font-size:13.5px; font-weight:800; color:#E85300; flex-shrink:0;">Ubah</span>
                             </div>
                             <div class="ck-ok"><i class="ph-fill ph-check-circle"></i> Ongkir dihitung otomatis dari titik ini</div>
                             <input type="hidden" id="checkout-maps-search" class="form-input">
@@ -10736,10 +10742,10 @@ body.gm-terkunci { overflow: hidden; }
                             <div class="addr-box" id="addr-box-container" style="margin-top:0;">
                                 <textarea id="checkout-addr" class="addr-input" rows="3" placeholder="Contoh: Jl. Puring No. 12, rumah pagar biru depan masjid"></textarea>
                             </div>
-                            <button type="button" id="btn-titik-maps" onclick="getCurrentLocationForMaps()" style="width:100%; margin-top:10px; background:var(--primary-light); color:var(--primary); border:1px dashed var(--primary); padding:12px; border-radius:12px; font-weight:700; font-size:13px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; transition:0.3s; font-family:inherit;">
+                            <button type="button" id="btn-titik-maps" onclick="getCurrentLocationForMaps()" style="width:100%; margin-top:10px; background:var(--primary-light); color:var(--primary); border:1px dashed var(--primary); padding:12px; border-radius:12px; font-weight:700; font-size:14px; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px; transition:0.3s; font-family:inherit;">
                                 <i class="ph-bold ph-crosshair" style="font-size:18px;"></i> Pakai titik lokasi saya sekarang
                             </button>
-                            <div id="maps-status-text" style="font-size:11px; color:#2E7D32; text-align:center; margin-top:6px; font-weight:700; display:none;">Titik lokasi tersimpan, rider jadi tidak nyasar.</div>
+                            <div id="maps-status-text" style="font-size:12px; color:#2E7D32; text-align:center; margin-top:6px; font-weight:700; display:none;">Titik lokasi tersimpan, rider jadi tidak nyasar.</div>
                             <div class="ck-ok" style="color:#E65100;"><i class="ph-fill ph-info"></i> Ongkir dihitung admin lewat WhatsApp</div>
                         </div>
                     </div>
@@ -10755,30 +10761,30 @@ body.gm-terkunci { overflow: hidden; }
                     <div class="ck-op aktif">
                         <i class="ph-fill ph-lightning" style="font-size:22px; color:#FF8F00; flex-shrink:0;"></i>
                         <div style="flex:1; min-width:0;">
-                            <div style="font-size:14px; font-weight:800; color:var(--dark);">Express <span class="ck-badge">Rekomendasi</span></div>
-                            <div style="font-size:11px; color:#2E7D32; font-weight:600; line-height:1.4;">± 25 menit · 1 rider khusus untukmu, langsung antar</div>
+                            <div style="font-size:15px; font-weight:800; color:var(--dark);">Express <span class="ck-badge">Rekomendasi</span></div>
+                            <div style="font-size:12px; color:#2E7D32; font-weight:600; line-height:1.4;">± 25 menit · 1 rider khusus untukmu, langsung antar</div>
                         </div>
                         <div style="text-align:right; flex-shrink:0;">
-                            <div id="ui-ongkir-coret-express" style="font-size:11px; color:#aaa; text-decoration:line-through;"></div>
-                            <div id="ui-ongkir-real-express" style="font-size:15px; font-weight:800; color:var(--dark);">…</div>
+                            <div id="ui-ongkir-coret-express" style="font-size:12px; color:#aaa; text-decoration:line-through;"></div>
+                            <div id="ui-ongkir-real-express" style="font-size:16px; font-weight:800; color:var(--dark);">…</div>
                         </div>
                     </div>
                     <div class="ck-express-info"><i class="ph-fill ph-lightning" aria-hidden="true"></i><div><b>Semua pengantaran ProjekGo pasti Express</b>Langsung diantar, 1 rider untuk 1 pelanggan, jadi lebih cepat. Ongkirnya juga lebih murah ± Rp5.000 dibanding ongkir express aplikasi pesan antar lain (harga yang dicoret).</div></div>
                     <div class="ck-op mati">
                         <i class="ph-bold ph-truck" style="font-size:22px; color:#888; flex-shrink:0;"></i>
                         <div style="flex:1; min-width:0;">
-                            <div style="font-size:14px; font-weight:700; color:var(--dark);">Reguler <span class="ck-badge abu">Belum tersedia</span></div>
-                            <div style="font-size:11px; color:#888; line-height:1.4;">30–40 menit · digabung pesanan lain</div>
+                            <div style="font-size:15px; font-weight:700; color:var(--dark);">Reguler <span class="ck-badge abu">Belum tersedia</span></div>
+                            <div style="font-size:12px; color:#888; line-height:1.4;">30–40 menit · digabung pesanan lain</div>
                         </div>
-                        <div id="ui-ongkir-coret-reguler" style="font-size:13px; color:#888; flex-shrink:0;"></div>
+                        <div id="ui-ongkir-coret-reguler" style="font-size:14px; color:#888; flex-shrink:0;"></div>
                     </div>
                     <div class="ck-op mati" style="margin-bottom:0;">
                         <i class="ph-bold ph-clock" style="font-size:22px; color:#888; flex-shrink:0;"></i>
                         <div style="flex:1; min-width:0;">
-                            <div style="font-size:14px; font-weight:700; color:var(--dark);">Hemat <span class="ck-badge abu">Belum tersedia</span></div>
-                            <div style="font-size:11px; color:#888; line-height:1.4;">45–60 menit · banyak berhenti</div>
+                            <div style="font-size:15px; font-weight:700; color:var(--dark);">Hemat <span class="ck-badge abu">Belum tersedia</span></div>
+                            <div style="font-size:12px; color:#888; line-height:1.4;">45–60 menit · banyak berhenti</div>
                         </div>
-                        <div id="ui-ongkir-coret-hemat" style="font-size:13px; color:#888; flex-shrink:0;"></div>
+                        <div id="ui-ongkir-coret-hemat" style="font-size:14px; color:#888; flex-shrink:0;"></div>
                     </div>
                 </div>
                 `;
@@ -10836,18 +10842,20 @@ body.gm-terkunci { overflow: hidden; }
                 ${tamRow}
                 <div class="cost-row total"><span>Total bayar</span><span id="checkout-final-total">${rp(finalTotal)}</span></div>
 
-                <div class="ck-bayar">
-                    <i class="ph-fill ph-wallet" style="font-size:18px; flex-shrink:0;"></i>
-                    <span style="flex:1;">Bayar tunai ke rider, atau QRIS</span>
-                    <button type="button" class="ck-link" style="color:#0D47A1;" onclick="const qc = document.getElementById('qris-container'); qc.style.display = qc.style.display === 'none' ? 'block' : 'none';">Lihat QRIS</button>
-                </div>
+                <!-- (1 Des 2026) pilih pembayaran: Tunai / QRIS (lembar pilihan #ck-bs-lapis). Pilihan ikut tertulis di pesan ke admin. -->
+                <button type="button" class="ck-bayar2" id="ck-bayar-btn" onclick="window.ckBukaBayar && window.ckBukaBayar()" aria-haspopup="dialog">
+                    <span class="ck-bayar2-ic" id="ck-bayar-ic" aria-hidden="true"><i class="ph-fill ph-money"></i></span>
+                    <span class="ck-bayar2-t"><b id="ck-bayar-nama">Tunai</b><small id="ck-bayar-ket">Bayar ke rider saat pesanan sampai</small></span>
+                    <span class="ck-bayar2-pilih">Pilih pembayaran<i class="ph-bold ph-caret-right" aria-hidden="true"></i></span>
+                </button>
+                <div class="ck-bayar2-langsung" id="ck-bayar-langsung" hidden><i class="ph-fill ph-money" aria-hidden="true"></i>Pesanan langsung ke warung: bayar tunai ke rider saat pesanan sampai.</div>
                 <div id="qris-container" style="display:none; margin-top:12px; text-align:center;">
                     <img src="https://i.ibb.co.com/Q38N4DB5/QRIS-5.jpg" alt="QRIS Projekgo" style="width:100%; max-width:200px; border-radius:12px; box-shadow:0 4px 15px rgba(0,0,0,0.1); margin-bottom:12px;">
                     <br>
-                    <a href="https://i.ibb.co.com/Q38N4DB5/QRIS-5.jpg" target="_blank" rel="noopener" download="QRIS_Projekgo.jpg" style="background:#1e88e5; color:white; padding:10px 16px; border-radius:10px; font-weight:800; font-size:12px; text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
+                    <a href="https://i.ibb.co.com/Q38N4DB5/QRIS-5.jpg" target="_blank" rel="noopener" download="QRIS_Projekgo.jpg" style="background:#1e88e5; color:white; padding:10px 16px; border-radius:10px; font-weight:800; font-size:13px; text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
                         <i class="ph-bold ph-download-simple"></i> Download / buka QRIS
                     </a>
-                    <div style="font-size:11px; color:#1565c0; margin-top:8px;">Kalau transfer, kirim buktinya ke admin lewat WhatsApp ya.</div>
+                    <div style="font-size:12px; color:#1565c0; margin-top:8px;">Kalau transfer, kirim buktinya ke admin lewat WhatsApp ya.</div>
                 </div>
 
                 ${deliveryCostHtml}
@@ -10856,13 +10864,13 @@ body.gm-terkunci { overflow: hidden; }
             <style>
                 .swal-custom-popup { border-radius: 20px !important; padding: 20px !important; width: 85% !important; max-width: 320px !important; }
                 .swal-custom-title { font-size: 18px !important; font-family: 'Plus Jakarta Sans', sans-serif !important; }
-                .swal2-confirm, .swal2-cancel { border-radius: 12px !important; font-weight: 700 !important; font-size: 14px !important; padding: 10px 20px !important; }
+                .swal2-confirm, .swal2-cancel { border-radius: 12px !important; font-weight: 700 !important; font-size: 15px !important; padding: 10px 20px !important; }
             </style>
 
             <!-- STICKY BUTTON CONTAINER -->
             <div style="position: fixed; bottom: 0; left: 0; right: 0; max-width: var(--max-width); margin: 0 auto; background: white; padding: 15px 20px; box-shadow: 0 -4px 15px rgba(0,0,0,0.05); z-index: 2000; border-top-left-radius: 20px; border-top-right-radius: 20px; padding-bottom: max(15px, env(safe-area-inset-bottom));">
                 <!-- (26 Nov 2026) bagian bawah disederhanakan: 1 tombol + tulisan kecil (kotak "akun terverifikasi" & info WhatsApp dihapus) -->
-                <button class="pg-order-btn" onclick="processCheckout()" style="width:100%; background:#25D366; color:white; padding:15px; border:none; border-radius:14px; font-weight:800; font-size:16px; box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4); display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; transition: transform 0.2s;" onmousedown="this.style.transform='scale(0.97)'" onmouseup="this.style.transform='scale(1)'">
+                <button class="pg-order-btn" onclick="processCheckout()" style="width:100%; background:#25D366; color:white; padding:15px; border:none; border-radius:14px; font-weight:800; font-size:17.5px; box-shadow: 0 4px 15px rgba(37, 211, 102, 0.4); display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; transition: transform 0.2s;" onmousedown="this.style.transform='scale(0.97)'" onmouseup="this.style.transform='scale(1)'">
                     <span id="ck-btn-teks">Pesan</span><span id="ck-btn-total"></span>
                 </button><div class="pg-closed-badge">Mohon maaf, jam operasional kami sudah tutup. Kami tersedia <span class="pg-when"></span> dari pukul 06.30 - 21.00 WIB</div>
                 <p class="ck-catat-admin" id="ck-catat-admin">Pesanan diteruskan ke admin. Nanti admin akan membalas kamu melalui chat.</p>
@@ -10892,6 +10900,7 @@ body.gm-terkunci { overflow: hidden; }
 
             // Hitung total + isi banner hemat untuk pertama kali
             window.updateCheckoutTotal();
+            if (typeof window.ckTerapkanBayar === 'function') window.ckTerapkanBayar();   // (1 Des 2026) tampilkan pilihan pembayaran terakhir
         }
 
         // --- BANNER HEMAT MENGAMBANG (halaman Konfirmasi pesanan) ---
@@ -12242,6 +12251,7 @@ body.gm-terkunci { overflow: hidden; }
             }
             
             if (note) message += `*Catatan Tambahan:* ${note}\n`;
+            message += `*Pembayaran:* ${window.ckMetodeBayar === 'qris' ? 'QRIS' : 'Tunai ke rider'}\n`;   // (1 Des 2026) pilihan di Konfirmasi pesanan
             message += `Terima kasih!`;
 
             // TAMBAHAN: Kalkulasi Penghematan untuk disimpan di riwayat
@@ -14949,7 +14959,7 @@ body.gm-terkunci { overflow: hidden; }
                             <div style="position:absolute; top:0; left:0; background: #C44700; color: white; font-size:10px; padding:4px 8px; border-bottom-right-radius:8px; font-weight:800; z-index:2;">Baru</div>
                         </div>
                         <div style="padding: 12px; display:flex; flex-direction:column; flex-grow:1;">
-                            <div style="font-size: 14px; font-weight: 700; color: var(--dark); margin-bottom: 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.3;">${esc(v.nama_warung || 'Warung Projekgo')}</div>
+                            <div style="font-size: 15px; font-weight: 800; color: var(--dark); margin-bottom: 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.3;">${esc(v.nama_warung || 'Warung Projekgo')}</div>
                             <div style="font-size: 11px; margin-bottom: 6px; display: flex; align-items: center; gap: 4px; flex-wrap: wrap;">
                                 <span style="background: #FFF0E5; color: #C44700; font-weight: 800; padding: 2px 8px; border-radius: 99px;"><i class="ph-fill ph-sparkle" style="margin-right: 2px;"></i>Resto Baru</span><span style="color: #888;">•</span>
                                 <span style="color: #888;">${menu.length} menu</span>
@@ -16191,7 +16201,7 @@ body.gm-terkunci { overflow: hidden; }
                             <div style="position:absolute; top:0; left:0; background: #C62828; color: white; font-size:10px; padding:4px 8px; border-bottom-right-radius:8px; font-weight:800; z-index:2;"><i class="ph-fill ph-star" style="color:#FFD54F; margin-right:2px;"></i>Top</div>
                         </div>
                         <div style="padding: 12px; display:flex; flex-direction:column; flex-grow:1;">
-                            <div style="font-size: 14px; font-weight: 700; color: var(--dark); margin-bottom: 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.3;">${esc(v.nama_warung || 'Warung Projekgo')}</div>
+                            <div style="font-size: 15px; font-weight: 800; color: var(--dark); margin-bottom: 6px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.3;">${esc(v.nama_warung || 'Warung Projekgo')}</div>
                             <div style="font-size: 11px; margin-bottom: 6px; display: flex; align-items: center; gap: 4px; flex-wrap: wrap;">
                                 <span style="background: #FFF2F0; color: #C62828; font-weight: 800; padding: 2px 8px; border-radius: 99px;"><i class="ph-fill ph-star" style="margin-right: 2px;"></i>Resto Pilihan</span><span style="color: #888;">•</span>
                                 <span style="color: #888;">${menu.length} menu</span>
@@ -16439,7 +16449,7 @@ body.gm-terkunci { overflow: hidden; }
                     </div>
 
                     <div style="flex-grow: 1; display: flex; flex-direction: column; overflow: hidden; justify-content: flex-start;">
-                        <div style="font-size: 15px; font-weight: 600; color: #111; line-height: 1.2; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                        <div style="font-size: 16.5px; font-weight: 700; color: #111; line-height: 1.2; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                             ${esc(v.nama_warung || 'Warung Projekgo')}
                         </div>
                         <span class="pfk-ramai-b" data-pfk-ramai="${esc(v.id)}" ${v.ramai === true && s ? '' : 'hidden'}>🔥 Sedang ramai</span>
@@ -22344,6 +22354,308 @@ body.gm-terkunci { overflow: hidden; }
     // (28 Nov 2026) selisih ongkir express ProjekGo vs aplikasi pesan antar lain (dipakai untuk harga coret & angka hemat)
     window.CK_SELISIH_APP_LAIN = 5000;
 </script>
+
+<!-- =====================================================================================
+     (1 Des 2026) TAMPILAN BARU BERANDA & CHECKOUT PELANGGAN
+     1. Header gambar dari admin (atur_publik/beranda_header) + bar atas transparan -> oranye saat digulir
+     2. Kartu keunggulan lebih lebar & warna padat
+     3. Layanan: grid 4 kolom, ikon lama diperbesar tanpa bingkai
+     4. Kotak chat admin putih bergaris + teks penjelasan
+     5. Bar keranjang "Ada N item · Rp… Lihat →" di halaman utama (ikut sembunyi seperti navbar)
+     6. Konfirmasi pesanan: nominal rata kanan, pilih pembayaran Tunai / QRIS, huruf sedikit lebih besar
+     Logika pesanan, ongkir, chat & login tidak diubah.
+     ===================================================================================== -->
+<style id="gaya-1des">
+    /* ---------- 1. HEADER GAMBAR ---------- */
+    .bhh-bar { position: -webkit-sticky; position: sticky; top: 0; z-index: 1100; height: 60px; margin-bottom: -60px; display: flex; align-items: center; gap: 8px; padding: 0 14px; box-sizing: border-box; color: #fff; transition: background-color .25s, box-shadow .25s; }
+    .bhh-bar[hidden], .bhh[hidden] { display: none !important; }
+    .bhh-bar.padat { background: #FF6A00; box-shadow: 0 4px 14px rgba(230, 82, 0, .25); }
+    .bhh-logo { font-weight: 800; font-size: 17px; letter-spacing: .08em; margin-right: auto; text-shadow: 0 1px 4px rgba(0, 0, 0, .25); }
+    .bhh-bar.padat .bhh-logo { text-shadow: none; }
+    .bhh-lok, .bhh-cari { height: 36px; border: 1px solid rgba(255, 255, 255, .7); background: rgba(0, 0, 0, .2); color: #fff; border-radius: 99px; font: inherit; font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
+    .bhh-lok { padding: 0 12px; max-width: 46vw; }
+    .bhh-lok span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bhh-cari { width: 36px; justify-content: center; padding: 0; font-size: 17px; }
+    .bhh-bar.padat .bhh-lok, .bhh-bar.padat .bhh-cari { background: rgba(255, 255, 255, .16); }
+    .bhh-lok:focus-visible, .bhh-cari:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    .bhh { position: relative; width: 100%; aspect-ratio: 6 / 5; max-height: 460px; background: #FF8A2A; overflow: hidden; }
+    .bhh::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 96px; z-index: 1; pointer-events: none; background: linear-gradient(rgba(0, 0, 0, .38), rgba(0, 0, 0, 0)); }
+    .bhh-rel { display: flex; width: 100%; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .bhh-rel::-webkit-scrollbar { display: none; }
+    .bhh-rel img { flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; scroll-snap-align: center; display: block; }
+    .bhh-dots { position: absolute; right: 18px; bottom: 76px; z-index: 2; display: flex; gap: 5px; }
+    .bhh-dots span { width: 6px; height: 6px; border-radius: 99px; background: rgba(255, 255, 255, .6); transition: width .25s; }
+    .bhh-dots span.on { width: 18px; background: #fff; }
+    /* kartu sapaan menumpang di bawah gambar */
+    #page-home.bhh-aktif .bh-head { background: #fff !important; color: #1F1611 !important; margin: -64px 12px 0 !important; padding: 14px !important; border-radius: 20px !important; box-shadow: 0 8px 24px rgba(60, 30, 10, .12) !important; z-index: 5; overflow: visible !important; }
+    #page-home.bhh-aktif .bh-head::after, #page-home.bhh-aktif .bh-bulat, #page-home.bhh-aktif .bh-maskot, #page-home.bhh-aktif .bh-lokasi { display: none !important; }
+    #page-home.bhh-aktif .bh-top { justify-content: flex-end; margin-bottom: -26px; }
+    #page-home.bhh-aktif .bh-sapa { min-height: 0 !important; margin-top: 0 !important; padding-right: 118px; }
+    #page-home.bhh-aktif .bh-salam { color: #8A7B6E; opacity: 1; font-size: 12.5px; }
+    #page-home.bhh-aktif .bh-nama { font-size: 21px !important; text-shadow: none !important; color: #1F1611; }
+    #page-home.bhh-aktif .bh-sub { background: #FFF1E5; border-color: #FFD9BC; color: #9A3412; }
+    #page-home.bhh-aktif .bh-status { background: #E8F7EE; box-shadow: none; }
+    #page-home.bhh-aktif .bh-cari { background: #FBF7F3 !important; box-shadow: none !important; border: 1.5px solid #F1E4D8 !important; color: #8A7B6E; }
+    #page-home.bhh-aktif .bn-wrap { margin-top: 14px !important; }
+
+    /* ---------- 2. KARTU KEUNGGULAN: lebar mendekati tepi, warna padat ---------- */
+    #page-home .bn-wrap { padding-left: 10px !important; padding-right: 10px !important; }
+    /* tanpa header gambar: kartu tidak lagi menumpang di header oranye (supaya kartu oranye tidak menyatu) */
+    #page-home:not(.bhh-aktif) .bh-head { padding-bottom: 24px !important; }
+    #page-home:not(.bhh-aktif) .bn-wrap { margin-top: 14px !important; }
+    #page-home .bh-slide.bn-s { min-height: 140px; color: #fff !important; border: 0 !important; box-shadow: 0 10px 22px rgba(40, 20, 0, .14); }
+    #page-home .bn-oranye { background: #FF6A00 !important; }
+    #page-home .bn-biru { background: #1E3A8A !important; }
+    #page-home .bn-ungu { background: #6D28D9 !important; }
+    #page-home .bn-hijau { background: #15803D !important; }
+    #page-home .bn-s .bn-label { background: rgba(255, 255, 255, .22) !important; color: #fff !important; }
+    #page-home .bn-s .bh-slide-judul { color: #fff !important; }
+    #page-home .bn-s .bh-slide-sub { color: rgba(255, 255, 255, .92) !important; }
+    #page-home .bn-s::after { content: ""; position: absolute; right: -24px; bottom: -30px; width: 150px; height: 150px; border-radius: 50%; background: rgba(255, 255, 255, .14); pointer-events: none; }
+
+    /* ---------- 3. LAYANAN: 4 kolom, ikon lama lebih besar, tanpa bingkai ---------- */
+    #page-home .bh-grid { display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; grid-template-rows: none !important; grid-auto-flow: row !important; grid-auto-columns: auto !important; overflow: visible !important; padding: 10px 0 0 !important; margin: 6px -4px 0 !important; gap: 8px 2px !important; }
+    #page-home .bh-grid .bh-s, #page-home .bh-grid .bh-s.bh-food { grid-row: auto !important; grid-column: auto !important; background: transparent !important; border: 0 !important; box-shadow: none !important; min-height: 0 !important; padding: 8px 2px 6px !important; gap: 4px !important; flex-direction: column !important; justify-content: flex-start !important; align-items: center !important; text-align: center !important; border-radius: 14px; }
+    #page-home .bh-grid .bh-ikon, #page-home .bh-grid .bh-food-ikon { width: 70px !important; height: 70px !important; background: transparent !important; box-shadow: none !important; border-radius: 0 !important; animation: none !important; }
+    #page-home .bh-grid .bh-img, #page-home .bh-grid .bh-food-img { width: 64px !important; height: 64px !important; animation: none !important; filter: drop-shadow(0 4px 6px rgba(0, 0, 0, .14)); }
+    #page-home .bh-grid .bh-food-sub, #page-home .bh-grid .bh-gelembung { display: none !important; }
+    #page-home .bh-grid .bh-food-teks { align-items: center !important; }
+    #page-home .bh-grid .bh-food-judul, #page-home .bh-grid .bh-nm { font-size: 13px !important; font-weight: 800 !important; color: #3B2F26 !important; letter-spacing: 0; }
+    #page-home .bh-grid .bh-food::before { content: "HEMAT"; position: absolute; top: 0; left: 50%; transform: translateX(-50%); z-index: 1; font-size: 9.5px; font-weight: 800; color: #fff; background: #E53935; padding: 2px 6px; border-radius: 6px; }
+    #page-home .bh-grid .bh-tag { top: 0 !important; right: auto !important; left: 50%; transform: translateX(-50%); }
+    #page-home .bh-grid .bh-s:active { background: #FFF1E5 !important; }
+
+    /* ---------- 4. KOTAK CHAT ADMIN: putih bergaris ---------- */
+    #page-home .pc-etalase { background: #fff !important; border: 1.5px solid #F6C7A3 !important; border-radius: 24px; }
+    #page-home .pc-etalase::before { content: ""; left: auto; right: -40px; top: -60px; bottom: auto; width: 170px; height: 170px; border-radius: 50%; background: transparent; border: 2px solid #FFE1CB; box-shadow: 0 0 0 16px #FFF6EF; }
+    #page-home .pc-etalase .pc-mulai { background: #FF6A00 !important; color: #fff !important; }
+    #page-home .pc-etalase .pc-mulai em { color: #C2410C !important; }
+    .pc-et-info { position: relative; margin: 14px 0 0; font-size: 14px; line-height: 1.6; font-weight: 600; color: #3B2F26; background: #FFF8F2; border: 1px dashed #F6C7A3; border-radius: 16px; padding: 12px 14px; }
+
+    /* ---------- 5. BAR KERANJANG ---------- */
+    .pg-kbar { position: fixed; left: 12px; right: 12px; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); max-width: calc(var(--max-width, 480px) - 24px); margin: 0 auto; z-index: 998; min-height: 56px; border: 0; border-radius: 16px; background: #FF6A00; color: #fff; display: flex; align-items: center; gap: 10px; padding: 8px 16px; font: inherit; font-family: 'Plus Jakarta Sans', sans-serif; text-align: left; cursor: pointer; box-shadow: 0 8px 20px rgba(255, 106, 0, .35); transition: transform .3s; }
+    .pg-kbar[hidden] { display: none; }
+    .pg-kbar.turun { transform: translateY(260%); }
+    .pg-kbar .t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .pg-kbar small { font-size: 12px; font-weight: 600; opacity: .92; }
+    .pg-kbar b { font-size: 15.5px; font-weight: 800; }
+    .pg-kbar .l { font-size: 14px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px; }
+    .pg-kbar:focus-visible { outline: 3px solid #FFB27A; outline-offset: 2px; }
+    body.pg-kbar-on #page-home::after, body.pg-kbar-on #page-food::after, body.pg-kbar-on #page-list::after, body.pg-kbar-on #page-favorites::after { content: ""; display: block; height: 72px; }
+
+    /* ---------- 6. KONFIRMASI PESANAN ---------- */
+    #cart-content .cost-row > span:last-child { text-align: right !important; }
+    #cart-content .cost-row { font-size: 14.5px !important; color: #4A3F37 !important; }
+    #cart-content .cost-row.total { font-size: 17.5px !important; color: var(--dark) !important; }
+    #page-cart .ck-sh { font-size: 16.5px !important; }
+    #page-cart .ck-ok, #page-cart .ck-catatan, #page-cart .ck-catat-admin { font-size: 12.5px !important; }
+    #page-cart .ck-link { font-size: 13px !important; }
+    .ck-bayar2 { width: 100%; margin-top: 14px; min-height: 58px; border: 1.5px solid #F1E4D8; background: #FFFBF7; border-radius: 14px; display: flex; align-items: center; gap: 10px; padding: 8px 12px; font: inherit; text-align: left; cursor: pointer; color: var(--dark, #1F1611); }
+    .ck-bayar2[hidden], .ck-bayar2-langsung[hidden] { display: none; }
+    .ck-bayar2:focus-visible { outline: 3px solid #FFB27A; outline-offset: 2px; }
+    .ck-bayar2-ic { width: 36px; height: 36px; border-radius: 10px; background: #E8F7EE; color: #166534; display: grid; place-items: center; font-size: 20px; flex: none; }
+    .ck-bayar2-ic.qris { background: #EAF0FF; color: #1E3A8A; }
+    .ck-bayar2-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .ck-bayar2-t b { font-size: 15.5px; font-weight: 800; }
+    .ck-bayar2-t small { font-size: 12.5px; color: #8A7B6E; }
+    .ck-bayar2-pilih { flex: none; font-size: 13px; font-weight: 800; color: #C2410C; display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
+    .ck-bayar2-langsung { margin-top: 14px; display: flex; align-items: center; gap: 8px; background: #F0F7FF; color: #0D47A1; border-radius: 12px; padding: 10px 12px; font-size: 13px; font-weight: 600; }
+    .ck-bs-lapis { position: fixed; inset: 0; z-index: 30000; background: rgba(31, 22, 17, .5); display: flex; align-items: flex-end; justify-content: center; font-family: 'Plus Jakarta Sans', sans-serif; }
+    .ck-bs-lapis[hidden] { display: none; }
+    .ck-bs { width: 100%; max-width: var(--max-width, 480px); background: #fff; border-radius: 24px 24px 0 0; padding: 10px 18px max(22px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 12px; box-sizing: border-box; animation: ckBsNaik .25s ease-out; }
+    @keyframes ckBsNaik { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+    .ck-bs-grab { align-self: center; width: 44px; height: 5px; border-radius: 99px; background: #E3D6CA; }
+    .ck-bs h3 { margin: 0; font-size: 18px; font-weight: 800; color: #1F1611; }
+    .ck-bs-op { width: 100%; border: 2px solid #EEE4DA; background: #fff; border-radius: 16px; padding: 14px; display: flex; align-items: center; gap: 12px; font: inherit; text-align: left; cursor: pointer; color: #1F1611; }
+    .ck-bs-op[aria-checked="true"] { border-color: #FF6A00; background: #FFF7F0; }
+    .ck-bs-op:focus-visible { outline: 3px solid #FFB27A; outline-offset: 2px; }
+    .ck-bs-op .ik { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font-size: 22px; flex: none; }
+    .ck-bs-op .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .ck-bs-op .tx b { font-size: 15.5px; font-weight: 800; }
+    .ck-bs-op .tx small { font-size: 12.5px; color: #6B5D51; margin-top: 2px; }
+    .ck-bs-op .rd { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #D9CFC6; display: grid; place-items: center; flex: none; }
+    .ck-bs-op[aria-checked="true"] .rd { border-color: #FF6A00; }
+    .ck-bs-op[aria-checked="true"] .rd::after { content: ""; width: 12px; height: 12px; border-radius: 50%; background: #FF6A00; }
+    .ck-bs-ok { min-height: 52px; border: 0; border-radius: 14px; background: #FF6A00; color: #fff; font: inherit; font-size: 15.5px; font-weight: 800; cursor: pointer; }
+    @media (prefers-reduced-motion: reduce) { .ck-bs { animation: none; } .pg-kbar, .bhh-bar { transition: none; } }
+</style>
+
+<!-- lembar pilih pembayaran (Konfirmasi pesanan) -->
+<div class="ck-bs-lapis" id="ck-bs-lapis" hidden role="dialog" aria-modal="true" aria-labelledby="ck-bs-judul">
+    <div class="ck-bs">
+        <span class="ck-bs-grab" aria-hidden="true"></span>
+        <h3 id="ck-bs-judul">Pilih pembayaran</h3>
+        <div role="radiogroup" aria-labelledby="ck-bs-judul" style="display:flex; flex-direction:column; gap:10px;">
+            <button type="button" class="ck-bs-op" role="radio" data-bayar="tunai" aria-checked="true"><span class="ik" style="background:#E8F7EE; color:#166534;"><i class="ph-fill ph-money" aria-hidden="true"></i></span><span class="tx"><b>Tunai</b><small>Bayar ke rider saat pesanan sampai</small></span><span class="rd" aria-hidden="true"></span></button>
+            <button type="button" class="ck-bs-op" role="radio" data-bayar="qris" aria-checked="false"><span class="ik" style="background:#EAF0FF; color:#1E3A8A;"><i class="ph-bold ph-qr-code" aria-hidden="true"></i></span><span class="tx"><b>QRIS</b><small>Scan QRIS ProjekGo pakai e-wallet / m-banking</small></span><span class="rd" aria-hidden="true"></span></button>
+        </div>
+        <button type="button" class="ck-bs-ok" id="ck-bs-ok">Pakai pembayaran ini</button>
+    </div>
+</div>
+
+<!-- bar keranjang di halaman utama -->
+<button type="button" class="pg-kbar" id="pg-kbar" hidden onclick="if (typeof window.openPage === 'function') window.openPage('my-cart')">
+    <span class="t"><small id="pg-kbar-n">Ada 1 item</small><b id="pg-kbar-tot">Rp 0</b></span>
+    <span class="l">Lihat <i class="ph-bold ph-arrow-right" aria-hidden="true"></i></span>
+</button>
+
+<script>
+(function tampilan1Des() {
+    const $ = (id) => document.getElementById(id);
+    const rp = (n) => 'Rp ' + (Number(n) || 0).toLocaleString('id-ID');
+    const terlihat = (e) => !!(e && e.getClientRects().length && getComputedStyle(e).display !== 'none');
+
+    /* ---------- PILIH PEMBAYARAN ---------- */
+    let pilihSementara = 'tunai';
+    window.ckMetodeBayar = window.ckMetodeBayar === 'qris' ? 'qris' : 'tunai';
+    window.ckTerapkanBayar = () => {
+        const q = window.ckMetodeBayar === 'qris';
+        const nm = $('ck-bayar-nama'), kt = $('ck-bayar-ket'), ic = $('ck-bayar-ic'), qc = $('qris-container');
+        if (nm) nm.textContent = q ? 'QRIS' : 'Tunai';
+        if (kt) kt.textContent = q ? 'Scan QRIS ProjekGo di bawah ini' : 'Bayar ke rider saat pesanan sampai';
+        if (ic) { ic.classList.toggle('qris', q); ic.textContent = ''; const i = document.createElement('i'); i.className = q ? 'ph-bold ph-qr-code' : 'ph-fill ph-money'; ic.appendChild(i); }
+        if (qc) qc.style.display = q ? 'block' : 'none';
+    };
+    function gambarOpsi() { document.querySelectorAll('#ck-bs-lapis .ck-bs-op').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.bayar === pilihSementara))); }
+    window.ckBukaBayar = () => { pilihSementara = window.ckMetodeBayar; gambarOpsi(); $('ck-bs-lapis').hidden = false; setTimeout(() => { const b = document.querySelector('#ck-bs-lapis .ck-bs-op[aria-checked="true"]'); if (b) b.focus(); }, 30); };
+    const tutupBayar = () => { $('ck-bs-lapis').hidden = true; const b = $('ck-bayar-btn'); if (b) try { b.focus({ preventScroll: true }); } catch (e) {} };
+    document.querySelectorAll('#ck-bs-lapis .ck-bs-op').forEach((b) => b.addEventListener('click', () => { pilihSementara = b.dataset.bayar === 'qris' ? 'qris' : 'tunai'; gambarOpsi(); }));
+    $('ck-bs-ok').addEventListener('click', () => { window.ckMetodeBayar = pilihSementara; window.ckTerapkanBayar(); tutupBayar(); });
+    $('ck-bs-lapis').addEventListener('click', (e) => { if (e.target === $('ck-bs-lapis')) tutupBayar(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('ck-bs-lapis').hidden) tutupBayar(); });
+    // pesanan langsung ke warung (lewat server) belum membawa pilihan bayar -> pilihan disembunyikan, diganti keterangan tunai
+    setInterval(() => {
+        const btn = $('ck-bayar-btn'); if (!btn) return;
+        const blok = $('pfk-blok'), langsung = !!(blok && !blok.hidden && terlihat(blok));
+        btn.hidden = langsung;
+        const ket = $('ck-bayar-langsung'); if (ket) ket.hidden = !langsung;
+        const qc = $('qris-container'); if (qc) qc.style.display = (!langsung && window.ckMetodeBayar === 'qris') ? 'block' : 'none';
+    }, 800);
+
+    /* ---------- BAR KERANJANG ---------- */
+    const kbar = $('pg-kbar');
+    const HAL = ['page-home', 'page-food', 'page-list', 'page-favorites'];
+    function segarkanKbar() {
+        let isi = [];
+        try { const k = typeof window.pfkKeranjang === 'function' ? window.pfkKeranjang() : null; if (k && Array.isArray(k.cart)) isi = k.cart; } catch (e) {}
+        const halOk = HAL.some((id) => { const e = $(id); return e && e.style.display !== 'none' && terlihat(e); });
+        const tampil = isi.length > 0 && halOk && !document.body.classList.contains('nav-sembunyi');
+        kbar.hidden = !tampil;
+        document.body.classList.toggle('pg-kbar-on', tampil);
+        if (!tampil) return;
+        $('pg-kbar-n').textContent = 'Ada ' + isi.length + ' item';
+        $('pg-kbar-tot').textContent = rp(isi.reduce((a, it) => a + (Number(it.harga) || 0), 0));
+        // ikut naik-turun bersama navbar bawah
+        const nav = document.querySelector('.bottom-nav-container');
+        kbar.classList.toggle('turun', !!(nav && /150%/.test(nav.style.transform || '')));
+    }
+    setInterval(segarkanKbar, 700);
+    let tKbar = null;
+    window.addEventListener('scroll', () => { segarkanKbar(); clearTimeout(tKbar); tKbar = setTimeout(segarkanKbar, 560); }, { passive: true });
+
+    /* ---------- TEKS DI KOTAK CHAT ADMIN ---------- */
+    const atas = document.querySelector('#pc-slot-beranda .pc-et-atas');
+    if (atas && !document.querySelector('.pc-et-info')) {
+        const p = document.createElement('p'); p.className = 'pc-et-info';
+        p.textContent = 'Fitur ini sama seperti kamu chat pakai WA, direspon oleh admin yang responsif. Bedanya, nomor WA kamu jadi lebih privat, karena tergantikan oleh chat ini.';
+        atas.after(p);
+    }
+})();
+</script>
+
+<!-- HEADER GAMBAR BERANDA: data dari atur_publik/beranda_header (dibaca semua, ditulis admin) -->
+<script type="module">
+    import { getApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    (function headerGambar() {
+        const $ = (id) => document.getElementById(id);
+        const home = $('page-home'); if (!home) return;
+        const MAKS = 5, KUNCI = 'pg_beranda_header';
+        // hanya https, tanpa spasi / kutip / < > \ (gambar dipasang lewat properti src, bukan HTML)
+        const urlOk = (u) => typeof u === 'string' && u.length <= 500 && /^https:\/\/[^\s"'<>\\]+$/i.test(u);
+        const el = (t, c) => { const e = document.createElement(t); if (c) e.className = c; return e; };
+
+        // ---- bangun bar & gambar (sekali) ----
+        const bar = el('div', 'bhh-bar'); bar.id = 'bhh-bar'; bar.hidden = true;
+        const logo = el('b', 'bhh-logo'); logo.textContent = 'PROJEKGO';
+        const lok = el('button', 'bhh-lok'); lok.type = 'button'; lok.setAttribute('aria-label', 'Perbarui lokasi sekarang');
+        const ikL = el('i', 'ph-fill ph-map-pin'); ikL.setAttribute('aria-hidden', 'true');
+        const lokT = el('span'); lokT.textContent = 'Lokasi kamu';
+        lok.append(ikL, lokT);
+        lok.addEventListener('click', () => { if (window.autoFetchFoodLocation) window.autoFetchFoodLocation(true); });
+        const cari = el('button', 'bhh-cari'); cari.type = 'button'; cari.setAttribute('aria-label', 'Cari menu atau warung');
+        const ikC = el('i', 'ph-bold ph-magnifying-glass'); ikC.setAttribute('aria-hidden', 'true'); cari.appendChild(ikC);
+        cari.addEventListener('click', () => { if (typeof window.openSearchModal === 'function') window.openSearchModal(); });
+        bar.append(logo, lok, cari);
+        const hero = el('div', 'bhh'); hero.id = 'bhh'; hero.hidden = true; hero.setAttribute('aria-roledescription', 'carousel'); hero.setAttribute('aria-label', 'Info ProjekGo');
+        const rel = el('div', 'bhh-rel'); const dots = el('div', 'bhh-dots'); dots.setAttribute('aria-hidden', 'true');
+        hero.append(rel, dots);
+        home.insertBefore(hero, home.firstChild);
+        home.insertBefore(bar, hero);
+
+        // nama lokasi di bar = sama dengan tulisan lokasi di header lama
+        const asal = $('loc-text-food');
+        const salinLok = () => { if (asal) lokT.textContent = asal.textContent || 'Lokasi kamu'; };
+        salinLok(); if (asal) new MutationObserver(salinLok).observe(asal, { childList: true, characterData: true, subtree: true });
+
+        let daftar = [], aktif = false, idx = 0, jejak = '';
+        function pasang(d) {
+            const g = (d && Array.isArray(d.gambar) ? d.gambar : []).filter(urlOk).slice(0, MAKS);
+            const on = !!(d && d.aktif === true && g.length);
+            const j = (on ? '1' : '0') + '|' + g.join('|');
+            if (j === jejak) return; jejak = j;
+            aktif = on; daftar = g; idx = 0;
+            rel.textContent = ''; dots.textContent = '';
+            if (on) g.forEach((u, i) => {
+                const im = el('img'); im.alt = ''; im.decoding = 'async'; im.loading = i === 0 ? 'eager' : 'lazy'; im.referrerPolicy = 'no-referrer';
+                im.addEventListener('error', () => { im.remove(); const s = dots.children[0]; if (s) s.remove(); if (!rel.children.length) terapkan(false); });
+                im.src = u; rel.appendChild(im);
+                const s = el('span'); if (i === 0) s.className = 'on'; dots.appendChild(s);
+            });
+            dots.hidden = g.length < 2;
+            terapkan(on);
+        }
+        function terapkan(on) {
+            aktif = on;
+            bar.hidden = hero.hidden = !on;
+            home.classList.toggle('bhh-aktif', on);
+            aturBar();
+        }
+        function aturBar() { bar.classList.toggle('padat', !aktif || window.scrollY > Math.max(10, hero.offsetHeight - 70)); }
+        window.addEventListener('scroll', aturBar, { passive: true });
+
+        // titik penanda ikut geseran
+        let tGeser = null;
+        rel.addEventListener('scroll', () => {
+            clearTimeout(tGeser);
+            tGeser = setTimeout(() => {
+                idx = Math.round(rel.scrollLeft / Math.max(1, rel.clientWidth));
+                Array.from(dots.children).forEach((s, i) => s.classList.toggle('on', i === idx));
+            }, 80);
+        }, { passive: true });
+        // bergeser sendiri tiap 5 detik (berhenti sebentar kalau disentuh, atau saat Beranda tidak tampil)
+        let disentuh = 0;
+        rel.addEventListener('touchstart', () => { disentuh = Date.now(); }, { passive: true });
+        setInterval(() => {
+            if (!aktif || rel.children.length < 2 || document.hidden || Date.now() - disentuh < 6000) return;
+            if (home.style.display === 'none' || !home.getClientRects().length) return;
+            const n = (idx + 1) % rel.children.length;
+            const tenang = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            rel.scrollTo({ left: n * rel.clientWidth, behavior: tenang ? 'auto' : 'smooth' });
+        }, 5000);
+
+        // tampil cepat dari simpanan terakhir, lalu ikut data terbaru dari server
+        try { const c = JSON.parse(localStorage.getItem(KUNCI) || 'null'); if (c) pasang(c); } catch (e) {}
+        let app; try { app = getApp(); } catch (e) { return; }
+        onSnapshot(doc(getFirestore(app), 'atur_publik', 'beranda_header'), (s) => {
+            const d = s.exists() ? s.data() : {};
+            const bersih = { aktif: d.aktif === true, gambar: Array.isArray(d.gambar) ? d.gambar.filter(urlOk).slice(0, MAKS) : [] };
+            try { localStorage.setItem(KUNCI, JSON.stringify(bersih)); } catch (e) {}
+            pasang(bersih);
+        }, (e) => { console.warn('[Header gambar]', e && e.code); });
+    })();
+</script>
+
 </body>
 
 </html>
