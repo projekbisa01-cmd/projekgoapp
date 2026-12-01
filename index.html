@@ -12746,7 +12746,8 @@ body.gm-terkunci { overflow: hidden; }
                 }
 
                 html = `
-                    <div id="ride-wrap" class="rr-card${svc==='Kirim Paket'?' kp-form':''}">
+                    <div id="ride-wrap" class="rr-card${svc==='Kirim Paket'?' kp-form':''}${svc==='Ngojek'?' rr-ojek':''}">
+                        ${svc==='Ngojek'?'<button type="button" class="rr-o-kembali" onclick="goBack()" aria-label="Kembali"><i class="ph-bold ph-arrow-left" aria-hidden="true"></i></button>':''}
                         
                         <!-- Tab lama diganti layar Tentukan Lokasi. Tautan ini untuk ganti pilihan. -->
                         <div class="rr-ganti" onclick="window.gantiCaraLokasiLayanan()">
@@ -19795,6 +19796,54 @@ body.gm-terkunci { overflow: hidden; }
         .kp-kecil-merah { min-height: 40px; border-radius: 10px; border: 1.5px solid #F2C9C4; background: #fff; color: #B42318; font: inherit; font-size: 13.5px; font-weight: 800; padding: 0 12px; cursor: pointer; }
         .swal2-container.kp-swal { z-index: 10100 !important; }
         .kp-kosong { text-align: center; color: #6B6258; font-size: 14px; padding: 24px 8px; }
+        /* (1 Des 2026, c) PERBAIKAN tidak bisa digulir: isi layar dibatasi tinggi layar (min-height 0), jadi bisa di-scroll */
+        .kp-layar .kp-isi { min-height: 0; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+        .kp-layar .kp-isi > * { flex-shrink: 0; }
+        /* langkah 1-2-3 */
+        .kp-langkah { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+        .kp-langkah li { text-align: center; padding: 8px 4px; border-radius: 10px; font-size: 12px; font-weight: 800; background: #F4EEE8; color: #6B6258; }
+        .kp-langkah li.aktif { background: #FFF1E6; color: #B84300; }
+        .kp-langkah li.ok { background: #E6F4EA; color: #1E7A34; }
+        /* jalur jemput -> penerima */
+        .kp-tl { position: relative; padding-left: 34px; display: flex; flex-direction: column; gap: 12px; }
+        .kp-tl::before { content: ""; position: absolute; left: 12px; top: 14px; bottom: 26px; border-left: 2px dashed #D9CFC6; }
+        #kp-daftar { display: flex; flex-direction: column; gap: 12px; }
+        .kp-tl-it { position: relative; }
+        .kp-tl-tanda { position: absolute; left: -34px; top: 2px; width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; font-size: 13px; font-weight: 800; color: #fff; background: #CC4A00; z-index: 1; }
+        .kp-tl-tanda.jemput { border-radius: 50%; background: #1E7A34; box-shadow: 0 0 0 4px #DCFCE7; width: 22px; height: 22px; left: -32px; }
+        .kp-tl-tanda.kosong { background: #fff; border: 2px dashed #CC4A00; top: 11px; }
+        .kp-tl-t { font-size: 12.5px; font-weight: 700; color: #6B6258; }
+        .kp-tl-v { font-size: 15px; font-weight: 800; margin-top: 2px; line-height: 1.4; word-break: break-word; }
+        .kp-pk2 { border: 1.5px solid #E2D8CC; border-radius: 16px; padding: 11px 12px; }
+        .kp-pk2 .atas { display: flex; gap: 10px; align-items: flex-start; }
+        .kp-pk2 .atas > div:first-child { flex: 1; min-width: 0; }
+        .kp-pk2 small { display: block; font-size: 12px; font-weight: 700; color: #6B6258; }
+        .kp-pk2 b { display: block; font-size: 15.5px; font-weight: 800; word-break: break-word; }
+        .kp-pk2 .rp { font-size: 15px; font-weight: 800; text-align: right; white-space: nowrap; }
+        .kp-pk2 .rp s { display: block; font-size: 11.5px; font-weight: 600; color: #9A9086; }
+        .kp-rinci { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 5px; font-size: 13px; color: #4A433C; }
+        .kp-rinci li { display: flex; gap: 8px; align-items: flex-start; line-height: 1.4; word-break: break-word; }
+        .kp-rinci i { font-size: 16px; color: #8A7B6E; flex: none; margin-top: 1px; }
+        .kp-pk2 .bawah { margin-top: 9px; display: flex; align-items: center; gap: 12px; }
+        .kp-pk2 .bawah .kp-chip { margin-right: auto; }
+        .kp-pk2 .bawah button { border: 0; background: none; font: inherit; font-size: 13.5px; font-weight: 800; color: #B84300; min-height: 36px; padding: 0 2px; cursor: pointer; }
+        .kp-pk2 .bawah button.hapus { color: #B42318; }
+        .kp-peta-btn { width: 100%; color: #1F5AA6; }
+        .kp-peta[hidden] { display: none; }
+        .kp-bayar-baris { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13.5px; font-weight: 700; color: #4A433C; }
+        .kp-bayar-baris select { min-height: 40px; border: 1.5px solid #E2D8CC; border-radius: 10px; background: #fff; font: inherit; font-size: 13.5px; font-weight: 800; color: #1C1C1E; padding: 0 8px; max-width: 60%; }
+        /* minta lokasi lewat WhatsApp */
+        .kp-wa-kotak { border: 1.5px solid #BFE5CB; background: #F2FBF5; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+        .kp-wa-teks { margin: 0; font-size: 13.5px; line-height: 1.5; color: #14532D; }
+        .kp-wa-btn { display: flex; align-items: center; justify-content: center; min-height: 48px; border: 0; border-radius: 12px; background: #128C3E; color: #fff; font: inherit; font-size: 14.5px; font-weight: 800; text-decoration: none; cursor: pointer; text-align: center; padding: 0 12px; }
+        .kp-wa-btn:disabled { opacity: .6; cursor: wait; }
+        .kp-wa-btn[hidden], .kp-wa-status[hidden], #kp-f-wa[hidden], #kp-f-sendiri[hidden] { display: none !important; }
+        .kp-wa-status { border-radius: 12px; padding: 10px 12px; font-size: 13.5px; line-height: 1.5; font-weight: 700; }
+        .kp-wa-status.tunggu { background: #FFF7ED; border: 1.5px solid #FCD9B6; color: #9A3412; }
+        .kp-wa-status.ok { background: #F0FDF4; border: 1.5px solid #86EFAC; color: #166534; }
+        .kp-wa-status.salah { background: #FEF2F2; border: 1.5px solid #FECACA; color: #991B1B; }
+        .kp-wa-status small { display: block; font-weight: 600; margin-top: 2px; }
+        .kp-tbl:focus-visible, .kp-wa-btn:focus-visible, .kp-pk2 .bawah button:focus-visible, .kp-bayar-baris select:focus-visible { outline: 3px solid #FFB27A; outline-offset: 2px; }
     </style>
 
     <!-- Lembar pilihan -->
@@ -19815,44 +19864,68 @@ body.gm-terkunci { overflow: hidden; }
         </div>
     </div>
 
-    <!-- Layar Antar gabungan -->
+    <!-- Layar Antar gabungan (1 Des 2026, c: tampilan jalur seperti aplikasi kurir, langkah 1-2-3, peta bisa dibuka) -->
     <div class="kp-layar" id="kp-gab" hidden role="dialog" aria-modal="true" aria-labelledby="kp-gab-judul">
         <div class="kp-kepala"><button type="button" class="kp-kembali" data-kp-tutup="kp-gab" aria-label="Kembali">‹</button><div><small>Kirim Paket</small><b id="kp-gab-judul">Antar gabungan</b></div></div>
         <div class="kp-isi">
-            <div class="kp-blok">
-                <div class="kp-baris"><span class="kp-dot" aria-hidden="true"></span><div style="flex:1;min-width:0;"><div class="t">Dijemput di</div><div class="v" id="kp-asal-teks">Belum diatur</div></div></div>
-                <div class="kp-dua" style="margin-top:10px;"><button type="button" class="kp-tbl" id="kp-asal-gps">📍 Lokasi saya</button><button type="button" class="kp-tbl" id="kp-asal-peta">🗺️ Pilih di peta</button></div>
+            <ol class="kp-langkah" id="kp-langkah" aria-label="Langkah pesanan">
+                <li data-l="1">1 · Titik jemput</li><li data-l="2">2 · Penerima (min. 2)</li><li data-l="3">3 · Pesan</li>
+            </ol>
+            <div class="kp-tl">
+                <div class="kp-tl-it">
+                    <span class="kp-tl-tanda jemput" aria-hidden="true"></span>
+                    <div class="kp-tl-t">Dijemput di</div>
+                    <div class="kp-tl-v" id="kp-asal-teks">Belum diatur</div>
+                    <div class="kp-dua" style="margin-top:8px;"><button type="button" class="kp-tbl" id="kp-asal-gps"><i class="ph-fill ph-crosshair" aria-hidden="true"></i> Lokasi saya</button><button type="button" class="kp-tbl" id="kp-asal-peta"><i class="ph-fill ph-map-trifold" aria-hidden="true"></i> Pilih di peta</button></div>
+                </div>
+                <div id="kp-daftar"></div>
+                <div class="kp-tl-it">
+                    <span class="kp-tl-tanda kosong" aria-hidden="true"></span>
+                    <button type="button" class="kp-garis" id="kp-tambah">+ Tambah penerima</button>
+                </div>
             </div>
-            <div class="kp-peta" id="kp-peta" role="img" aria-label="Peta rute: S titik jemput, angka urutan penerima"></div>
-            <div id="kp-daftar" style="display:flex;flex-direction:column;gap:8px;"></div>
-            <button type="button" class="kp-garis" id="kp-tambah">+ Tambah penerima</button>
+            <button type="button" class="kp-tbl kp-peta-btn" id="kp-peta-btn" aria-expanded="false" aria-controls="kp-peta"><i class="ph-fill ph-map-trifold" aria-hidden="true"></i> Lihat rute di peta</button>
+            <div class="kp-peta" id="kp-peta" hidden role="img" aria-label="Peta rute: S titik jemput, angka urutan penerima"></div>
             <div id="kp-gab-foto"></div>
-            <div>
-                <span class="kp-lbl">Ongkir dibayar oleh</span>
-                <div class="kp-dua"><button type="button" class="kp-tbl on" data-kp-bayar="pengirim">Saya (pengirim)</button><button type="button" class="kp-tbl" data-kp-bayar="penerima">Masing-masing penerima</button></div>
-                <div class="kp-ket" id="kp-bayar-ket">Ongkir dibayar ke rider saat paket dijemput.</div>
-            </div>
             <div id="kp-pesan-info"></div>
         </div>
         <div class="kp-kaki">
+            <label class="kp-bayar-baris"><span>Ongkir dibayar oleh</span><select id="kp-bayar-pilih"><option value="pengirim">Saya (pengirim)</option><option value="penerima">Masing-masing penerima</option></select></label>
+            <div class="kp-ket" id="kp-bayar-ket" style="margin:2px 0 8px;">Ongkir dibayar ke rider saat paket dijemput.</div>
             <div class="kp-ringkas"><span id="kp-ringkas-kiri">Tambahkan minimal 2 penerima</span><b id="kp-ringkas-total">—</b></div>
             <button type="button" class="kp-utama" id="kp-pesan" disabled>Pesan gabungan</button>
         </div>
     </div>
 
-    <!-- Layar tambah penerima -->
+    <!-- Layar tambah / ubah penerima (1 Des 2026, c: + minta lokasi ke penerima lewat WhatsApp, sama seperti Antar Hemat) -->
     <div class="kp-layar" id="kp-form" hidden role="dialog" aria-modal="true" aria-labelledby="kp-form-judul">
         <div class="kp-kepala"><button type="button" class="kp-kembali" data-kp-tutup="kp-form" aria-label="Kembali">‹</button><div><small>Antar gabungan</small><b id="kp-form-judul">Tambah penerima</b></div></div>
         <div class="kp-isi">
             <div><label class="kp-lbl" for="kp-f-nama">Nama penerima</label><input class="kp-inp" id="kp-f-nama" maxlength="60" autocomplete="off" placeholder="Contoh: Mbak Rina"></div>
             <div><label class="kp-lbl" for="kp-f-hp">Nomor WA penerima</label><input class="kp-inp" id="kp-f-hp" inputmode="tel" maxlength="20" autocomplete="off" placeholder="08xxxxxxxxxx"></div>
             <div>
-                <label class="kp-lbl" for="kp-f-cari">Alamat penerima</label>
+                <span class="kp-lbl" id="kp-f-cara-lbl">Titik alamat penerima</span>
+                <div class="kp-dua" role="radiogroup" aria-labelledby="kp-f-cara-lbl">
+                    <button type="button" class="kp-tbl on" data-kp-cara="sendiri" role="radio" aria-checked="true">Saya isi sendiri</button>
+                    <button type="button" class="kp-tbl" data-kp-cara="wa" role="radio" aria-checked="false">Minta ke penerima (WA)</button>
+                </div>
+            </div>
+            <div id="kp-f-sendiri">
+                <label class="kp-lbl" for="kp-f-cari" style="margin-top:0;">Alamat penerima</label>
                 <input class="kp-inp" id="kp-f-cari" autocomplete="off" placeholder="Ketik nama tempat / alamat lalu pilih">
-                <button type="button" class="kp-tbl" id="kp-f-peta" style="width:100%;margin-top:8px;">🗺️ Atau pilih titik di peta</button>
+                <button type="button" class="kp-tbl" id="kp-f-peta" style="width:100%;margin-top:8px;"><i class="ph-fill ph-map-trifold" aria-hidden="true"></i> Atau pilih titik di peta</button>
                 <div id="kp-f-lokasi" class="kp-ket">Lokasi belum dipilih.</div>
             </div>
-            <div><label class="kp-lbl" for="kp-f-patokan">Patokan & isi paket</label><textarea class="kp-inp" id="kp-f-patokan" maxlength="300" rows="3" placeholder="Contoh: rumah pagar hijau depan masjid · isi: dokumen"></textarea></div>
+            <div id="kp-f-wa" hidden>
+                <div class="kp-wa-kotak" id="kp-f-wa-kotak">
+                    <p class="kp-wa-teks" id="kp-f-wa-teks">Penerima mendapat link lewat WhatsApp ke nomor di atas, lalu cukup menekan <b>Kirim lokasi saya</b>. Titiknya otomatis masuk ke sini.</p>
+                    <button type="button" class="kp-wa-btn" id="kp-f-wa-buat">Buat link &amp; kirim lewat WhatsApp</button>
+                    <a class="kp-wa-btn" id="kp-f-wa-kirim" hidden target="_blank" rel="noopener noreferrer">Kirim ke WhatsApp</a>
+                    <div class="kp-wa-status" id="kp-f-wa-status" role="status" aria-live="polite" hidden></div>
+                    <button type="button" class="kp-link" id="kp-f-wa-salin" hidden style="min-height:40px;padding:0;">Salin pesan</button>
+                </div>
+            </div>
+            <div><label class="kp-lbl" for="kp-f-patokan">Patokan &amp; isi paket</label><textarea class="kp-inp" id="kp-f-patokan" maxlength="300" rows="3" placeholder="Contoh: rumah pagar hijau depan masjid · isi: dokumen"></textarea></div>
         </div>
         <div class="kp-kaki"><button type="button" class="kp-utama" id="kp-f-simpan" disabled>Simpan penerima</button></div>
     </div>
@@ -19872,7 +19945,7 @@ body.gm-terkunci { overflow: hidden; }
 
     <script type="module">
         import { getApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getFirestore, collection, doc, query, where, onSnapshot, writeBatch, serverTimestamp, updateDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { getFirestore, collection, doc, query, where, onSnapshot, writeBatch, serverTimestamp, updateDoc, setDoc, Timestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
         import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
         (function kirimPaket() {
             let app; try { app = getApp(); } catch (e) { console.warn('[Kirim Paket] Firebase belum siap'); return; }
@@ -20099,11 +20172,20 @@ body.gm-terkunci { overflow: hidden; }
                 if (wf && wf.dataset.fp !== '1' && typeof window.fpHtml === 'function') { wf.innerHTML = window.fpHtml('gab'); wf.dataset.fp = '1'; }
                 if (!S.asal) ambilLokasiSaya(true);
                 gambarGab();
-                tungguMaps().then(() => {
-                    if (!peta) peta = new google.maps.Map($('kp-peta'), { center: S.asal || { lat: -7.6077, lng: 109.5131 }, zoom: 13, disableDefaultUI: true, zoomControl: true, gestureHandling: 'cooperative', clickableIcons: false });
-                    gambarPeta();
-                }).catch(() => {});
             }
+            // (1 Des 2026, c) peta rute disembunyikan dulu, dibuka lewat tombol (dibuat saat pertama dibuka)
+            $('kp-peta-btn').onclick = () => {
+                const pt = $('kp-peta'), buka = pt.hidden;
+                pt.hidden = !buka;
+                $('kp-peta-btn').setAttribute('aria-expanded', String(buka));
+                $('kp-peta-btn').lastChild.textContent = buka ? ' Tutup peta' : ' Lihat rute di peta';
+                if (!buka) return;
+                tungguMaps().then(() => {
+                    if (!peta) peta = new google.maps.Map(pt, { center: S.asal || { lat: -7.6077, lng: 109.5131 }, zoom: 13, disableDefaultUI: true, zoomControl: true, gestureHandling: 'cooperative', clickableIcons: false });
+                    else google.maps.event.trigger(peta, 'resize');
+                    gambarPeta();
+                }).catch(() => toast('Peta belum bisa dimuat.'));
+            };
             function aturAsal(p, teks) {
                 if (!dalamArea(p)) { toast('Titik jemput di luar area layanan ProjekGo.'); return; }
                 S.asal = { lat: Number(p.lat.toFixed(6)), lng: Number(p.lng.toFixed(6)) };
@@ -20126,7 +20208,7 @@ body.gm-terkunci { overflow: hidden; }
             }
             $('kp-asal-gps').onclick = () => ambilLokasiSaya(false);
             $('kp-asal-peta').onclick = () => bukaPin('Titik jemput', S.asal, (p) => { aturAsal(p, 'Titik di peta'); gambarGab(); });
-            document.querySelectorAll('[data-kp-bayar]').forEach((b) => b.addEventListener('click', () => { S.bayar = b.dataset.kpBayar === 'penerima' ? 'penerima' : 'pengirim'; gambarGab(); }));
+            $('kp-bayar-pilih').addEventListener('change', () => { S.bayar = $('kp-bayar-pilih').value === 'penerima' ? 'penerima' : 'pengirim'; gambarGab(); });
 
             async function lengkapiInstan(k) {
                 if (k.instan != null || !S.asal) return;
@@ -20165,7 +20247,7 @@ body.gm-terkunci { overflow: hidden; }
             }
             let timerHitung = 0;
             function hitungSemua() {
-                const kunci = (S.asal ? S.asal.lat + ',' + S.asal.lng : '-') + '|' + S.penerima.map((k) => k.id).join(',');
+                const kunci = (S.asal ? S.asal.lat + ',' + S.asal.lng : '-') + '|' + S.penerima.map((k) => k.id + '@' + k.lat + ',' + k.lng).join(',');
                 if (S.rcKunci === kunci && S.rc) { gambarGab(); return; }
                 S.rcKunci = kunci; S.rc = null;
                 clearTimeout(timerHitung);
@@ -20183,29 +20265,44 @@ body.gm-terkunci { overflow: hidden; }
             }
             function gambarGab() {
                 $('kp-asal-teks').textContent = S.asal ? S.asalTeks : 'Belum diatur';
-                document.querySelectorAll('[data-kp-bayar]').forEach((b) => b.classList.toggle('on', b.dataset.kpBayar === S.bayar));
+                $('kp-bayar-pilih').value = S.bayar;
+                // langkah 1-2-3
+                const siapPesan = !!(S.asal && S.penerima.length >= 2 && S.rc && S.rc.ok && !S.rc.r.tidakSearah);
+                const lk = { 1: S.asal ? 'ok' : 'aktif', 2: !S.asal ? '' : (S.penerima.length >= 2 ? 'ok' : 'aktif'), 3: siapPesan ? 'aktif' : '' };
+                document.querySelectorAll('#kp-langkah li').forEach((li) => { li.className = lk[li.dataset.l] || ''; });
                 $('kp-bayar-ket').textContent = S.bayar === 'penerima' ? 'Rider menagih ongkir ke tiap penerima saat paket diantar.' : 'Ongkir dibayar ke rider saat paket dijemput.';
                 const w = $('kp-daftar'); w.textContent = '';
                 const r = S.rc && S.rc.ok ? S.rc.r : null;
                 const urutan = r ? r.urut.map((k) => k.id) : S.penerima.map((k) => k.id);
                 const list = r ? r.urut : S.penerima;
-                if (!list.length) w.appendChild(el('div', 'kp-info', 'Tambahkan penerima satu per satu. Rider menjemput semua paket di tempatmu, lalu mengantar berurutan dalam satu rute.'));
+                if (!list.length) w.appendChild(el('div', 'kp-info', 'Tambahkan penerima satu per satu (minimal 2). Rider menjemput semua paket di tempatmu, lalu mengantar berurutan dalam satu rute.'));
+                // (1 Des 2026, c) kartu penerima bergaya jalur: nomor urut, alamat, nomor, isi paket, asal titik
+                const ik = (kelas) => { const i = el('i', kelas); i.setAttribute('aria-hidden', 'true'); return i; };
                 list.forEach((k, i) => {
-                    const c = el('div', 'kp-pk');
-                    c.appendChild(el('span', 'kp-no', String(i + 1)));
-                    const isi = el('div', 'isi'); isi.appendChild(el('b', '', k.nama));
-                    isi.appendChild(el('small', '', (k.alamat || 'Titik di peta') + (k.jarakKm != null ? ' · ' + km1(k.jarakKm) : '')));
-                    c.appendChild(isi);
+                    const it = el('div', 'kp-tl-it');
+                    it.appendChild(el('span', 'kp-tl-tanda', String(i + 1)));
+                    const c = el('div', 'kp-pk2');
+                    const atas = el('div', 'atas'); const kiri = el('div');
+                    kiri.append(el('small', '', 'Penerima ' + (i + 1)), el('b', '', k.nama));
                     const h = el('div', 'rp');
                     if (r) { h.appendChild(document.createTextNode(rp(r.bagian[i]))); if (k.instan > r.bagian[i]) h.appendChild(el('s', '', rp(k.instan))); }
                     else if (k.instan != null) h.textContent = rp(k.instan);
-                    c.appendChild(h);
-                    const x = el('button', 'kp-hapus', '✕'); x.type = 'button'; x.setAttribute('aria-label', 'Hapus ' + k.nama);
+                    atas.append(kiri, h); c.appendChild(atas);
+                    const ul = el('ul', 'kp-rinci');
+                    const baris = (kelas, teks) => { if (!teks) return; const li = el('li'); li.append(ik(kelas), el('span', '', teks)); ul.appendChild(li); };
+                    baris('ph-fill ph-map-pin', (k.alamat || 'Titik di peta') + (k.jarakKm != null ? ' · ' + km1(k.jarakKm) : ''));
+                    baris('ph-fill ph-phone', k.hp);
+                    baris('ph-fill ph-package', k.patokan);
+                    c.appendChild(ul);
+                    const bw = el('div', 'bawah');
+                    bw.appendChild(el('span', 'kp-chip' + (k.sumber === 'wa' ? ' ok' : ''), k.sumber === 'wa' ? '✓ Lokasi dari penerima (WA)' : 'Diisi sendiri'));
+                    const ub = el('button', '', 'Ubah'); ub.type = 'button'; ub.setAttribute('aria-label', 'Ubah ' + k.nama); ub.onclick = () => bukaForm(k);
+                    const x = el('button', 'hapus', 'Hapus'); x.type = 'button'; x.setAttribute('aria-label', 'Hapus ' + k.nama);
                     x.onclick = () => { S.penerima = S.penerima.filter((p) => p.id !== k.id); hitungSemua(); };
-                    c.appendChild(x);
-                    w.appendChild(c);
+                    bw.append(ub, x); c.appendChild(bw);
+                    it.appendChild(c); w.appendChild(it);
                 });
-                $('kp-tambah').hidden = S.penerima.length >= T.maksPenerima;
+                $('kp-tambah').parentElement.hidden = S.penerima.length >= T.maksPenerima;
                 const info = $('kp-pesan-info'); info.textContent = ''; info.className = '';
                 const kiri = $('kp-ringkas-kiri'), kanan = $('kp-ringkas-total'), btn = $('kp-pesan');
                 btn.disabled = true; kanan.textContent = '—';
@@ -20235,13 +20332,57 @@ body.gm-terkunci { overflow: hidden; }
                 if (penanda.length > 1) peta.fitBounds(b, 40); else if (S.asal) { peta.setCenter(S.asal); peta.setZoom(14); }
             }
 
-            // ---------- Form tambah penerima ----------
-            let fTitik = null, ac = null;
-            $('kp-tambah').onclick = () => {
+            // ---------- Form tambah / ubah penerima ----------
+            // (1 Des 2026, c) Titik alamat: "Saya isi sendiri" (cari / peta) ATAU "Minta ke penerima (WA)".
+            // Minta lewat WA memakai cara yang SAMA dengan Antar Hemat: dokumen antar_lokasi/{kode acak} + halaman
+            // penerima rider.projekgo.id/antar/lokasi.html?t=kode. Penerima menekan "Kirim lokasi saya" -> titik masuk ke form ini.
+            const URL_LOKASI = 'https://rider.projekgo.id/antar/lokasi.html';
+            let fTitik = null, ac = null, fEdit = null, fCara = 'sendiri';
+            const fWa = { token: '', unsub: null, patokan: '', diterima: false, pesan: '' };
+            const kodeAcak = (n) => { const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789'; const b = new Uint32Array(n); crypto.getRandomValues(b); let t = ''; for (let i = 0; i < n; i++) t += abc[b[i] % abc.length]; return t; };
+            const hpWa = (v) => { let d = hpBersih(v).replace(/^\+/, ''); if (d.startsWith('0')) d = '62' + d.slice(1); return d; };
+            const bersihNama = (v) => String(v || '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
+            function waStatus(jenis, judul, ket) {
+                const st = $('kp-f-wa-status');
+                if (!jenis) { st.hidden = true; st.textContent = ''; return; }
+                st.hidden = false; st.className = 'kp-wa-status ' + jenis; st.textContent = '';
+                st.appendChild(document.createTextNode(judul));
+                if (ket) st.appendChild(el('small', '', ket));
+            }
+            // berhenti mendengarkan link WA; link yang belum dipakai ditandai batal supaya tidak bisa diisi lagi
+            function hentiWa(dipakai) {
+                if (fWa.unsub) { try { fWa.unsub(); } catch (e) {} fWa.unsub = null; }
+                if (fWa.token) {
+                    const st = dipakai ? 'dipakai' : (fWa.diterima ? '' : 'batal');
+                    if (st) updateDoc(doc(db, 'antar_lokasi', fWa.token), Object.assign({ status: st }, st === 'dipakai' ? { dipakaiAt: serverTimestamp() } : {})).catch(() => {});
+                }
+                fWa.token = ''; fWa.patokan = ''; fWa.diterima = false; fWa.pesan = '';
+                $('kp-f-wa-buat').hidden = false; $('kp-f-wa-buat').disabled = false; $('kp-f-wa-buat').textContent = 'Buat link & kirim lewat WhatsApp';
+                $('kp-f-wa-kirim').hidden = true; $('kp-f-wa-salin').hidden = true; waStatus();
+            }
+            function setCara(c) {
+                if (c === fCara) return;
+                if (fCara === 'wa') { hentiWa(false); fTitik = null; }
+                if (c === 'wa') { fTitik = null; $('kp-f-lokasi').className = 'kp-ket'; $('kp-f-lokasi').textContent = 'Lokasi belum dipilih.'; }
+                fCara = c;
+                document.querySelectorAll('[data-kp-cara]').forEach((b) => { const on = b.dataset.kpCara === c; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
+                $('kp-f-sendiri').hidden = c !== 'sendiri'; $('kp-f-wa').hidden = c !== 'wa';
+                cekForm();
+            }
+            document.querySelectorAll('[data-kp-cara]').forEach((b) => b.addEventListener('click', () => setCara(b.dataset.kpCara === 'wa' ? 'wa' : 'sendiri')));
+            function bukaForm(k) {
                 if (!S.asal) { toast('Atur titik jemput dulu.'); return; }
-                fTitik = null;
-                ['kp-f-nama', 'kp-f-hp', 'kp-f-cari', 'kp-f-patokan'].forEach((id) => { $(id).value = ''; });
-                $('kp-f-lokasi').className = 'kp-ket'; $('kp-f-lokasi').textContent = 'Lokasi belum dipilih.';
+                if (!k && S.penerima.length >= T.maksPenerima) { toast('Maksimal ' + T.maksPenerima + ' penerima sekali kirim.'); return; }
+                hentiWa(false);
+                fEdit = k ? k.id : null; fCara = 'sendiri';
+                document.querySelectorAll('[data-kp-cara]').forEach((b) => { const on = b.dataset.kpCara === 'sendiri'; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); });
+                $('kp-f-sendiri').hidden = false; $('kp-f-wa').hidden = true;
+                $('kp-f-nama').value = k ? k.nama : ''; $('kp-f-hp').value = k ? k.hp : ''; $('kp-f-cari').value = ''; $('kp-f-patokan').value = k ? k.patokan : '';
+                fTitik = k ? { lat: k.lat, lng: k.lng, alamat: k.alamat } : null;
+                $('kp-f-lokasi').className = k ? 'kp-ok' : 'kp-ket';
+                $('kp-f-lokasi').textContent = k ? '✓ Lokasi: ' + k.alamat : 'Lokasi belum dipilih.';
+                $('kp-form-judul').textContent = k ? 'Ubah penerima' : 'Penerima ' + (S.penerima.length + 1);
+                $('kp-f-simpan').textContent = k ? 'Simpan perubahan' : 'Simpan penerima';
                 buka('kp-form'); cekForm();
                 setTimeout(() => $('kp-f-nama').focus(), 50);
                 tungguMaps().then(() => {
@@ -20253,7 +20394,8 @@ body.gm-terkunci { overflow: hidden; }
                         setTitikForm({ lat: p.geometry.location.lat(), lng: p.geometry.location.lng() }, [p.name, p.formatted_address].filter(Boolean).join(', '));
                     });
                 }).catch(() => {});
-            };
+            }
+            $('kp-tambah').onclick = () => bukaForm(null);
             function setTitikForm(p, alamat) {
                 const k = $('kp-f-lokasi');
                 if (!dalamArea(p)) { fTitik = null; k.className = 'kp-salah'; k.textContent = 'Titik di luar area layanan ProjekGo.'; cekForm(); return; }
@@ -20262,13 +20404,86 @@ body.gm-terkunci { overflow: hidden; }
                 cekForm();
             }
             $('kp-f-peta').onclick = () => bukaPin('Titik penerima', fTitik || S.asal, (p) => setTitikForm(p, $('kp-f-cari').value.trim() || 'Titik di peta'));
-            function cekForm() { $('kp-f-simpan').disabled = !($('kp-f-nama').value.trim() && hpSah($('kp-f-hp').value) && fTitik); }
+            function cekForm() {
+                const dasar = !!($('kp-f-nama').value.trim() && hpSah($('kp-f-hp').value));
+                $('kp-f-simpan').disabled = !(dasar && fTitik);
+                if (fCara === 'wa' && !fWa.token) {
+                    $('kp-f-wa-buat').disabled = !dasar;
+                    $('kp-f-wa-teks').lastChild.textContent = dasar ? '. Titiknya otomatis masuk ke sini.' : '. Isi nama & nomor WA penerima dulu.';
+                }
+            }
             ['kp-f-nama', 'kp-f-hp'].forEach((id) => $(id).addEventListener('input', cekForm));
+            // nomor / nama diganti setelah link dibuat -> link lama dibatalkan, buat ulang
+            ['kp-f-nama', 'kp-f-hp'].forEach((id) => $(id).addEventListener('change', () => { if (fWa.token && !fWa.diterima) { hentiWa(false); cekForm(); } }));
+
+            $('kp-f-wa-buat').onclick = async () => {
+                const nama = bersihNama($('kp-f-nama').value), hp = hpBersih($('kp-f-hp').value);
+                if (!nama || !hpSah(hp)) { toast('Isi nama dan nomor WA penerima dulu.'); return; }
+                const u = auth.currentUser; if (!u) { toast('Masuk dengan akun Google dulu ya.'); return; }
+                const btn = $('kp-f-wa-buat'); btn.disabled = true; btn.textContent = 'Membuat link…';
+                const token = kodeAcak(24);
+                const pengirim = bersihNama(profil().name || u.displayName || '') || 'pelanggan ProjekGo';
+                try {
+                    await setDoc(doc(db, 'antar_lokasi', token), {
+                        mitraId: 'p_' + u.uid, mitraNama: pengirim, nama, status: 'menunggu',
+                        asalLat: S.asal ? S.asal.lat : null, asalLng: S.asal ? S.asal.lng : null,
+                        exp: Timestamp.fromMillis(Date.now() + 24 * 3600 * 1000),
+                        dibuatOleh: String(u.email || '').toLowerCase().slice(0, 120), dibuatAt: serverTimestamp()
+                    });
+                } catch (e) {
+                    console.warn('[Kirim Paket] link lokasi', e && e.code);
+                    btn.disabled = false; btn.textContent = 'Buat link & kirim lewat WhatsApp';
+                    waStatus('salah', 'Link belum bisa dibuat.', e && e.code === 'permission-denied' ? 'Fitur ini belum aktif di server. Pakai "Saya isi sendiri" dulu ya.' : 'Periksa internet lalu coba lagi.');
+                    return;
+                }
+                fWa.token = token; fWa.diterima = false;
+                const url = URL_LOKASI + '?t=' + token;
+                fWa.pesan = 'Halo ' + nama + ', ada paket untuk Anda dari ' + pengirim + ' yang akan diantar kurir ProjekGo.\n\nMohon buka link ini saat Anda sudah di lokasi penerimaan, lalu tekan "Kirim lokasi saya":\n' + url + '\n\nLink berlaku 24 jam. Terima kasih.';
+                const a = $('kp-f-wa-kirim');
+                a.href = 'https://wa.me/' + hpWa(hp) + '?text=' + encodeURIComponent(fWa.pesan);
+                a.textContent = 'Kirim ke WhatsApp ' + nama;
+                btn.hidden = true; a.hidden = false; $('kp-f-wa-salin').hidden = false;
+                waStatus('tunggu', 'Menunggu ' + nama + ' mengirim lokasi…', 'Biarkan layar ini terbuka. Begitu lokasinya masuk, tombol Simpan penerima bisa ditekan.');
+                fWa.unsub = onSnapshot(doc(db, 'antar_lokasi', token), (snap) => {
+                    if (fWa.token !== token || !snap.exists()) return;
+                    const d = snap.data() || {};
+                    if (d.status !== 'terkirim' && d.status !== 'dipakai') return;
+                    const p = { lat: Number(d.lat), lng: Number(d.lng) };
+                    if (!dalamArea(p)) { waStatus('salah', 'Lokasi dari penerima di luar area layanan ProjekGo.', 'Minta penerima mengirim ulang, atau pakai "Saya isi sendiri".'); return; }
+                    fWa.diterima = true;
+                    fWa.patokan = String(d.patokanPasien || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, 200);
+                    fTitik = { lat: Number(p.lat.toFixed(6)), lng: Number(p.lng.toFixed(6)), alamat: 'Lokasi dari penerima (WA)' };
+                    const jarak = S.asal ? ' · ±' + km1(haversine(S.asal, fTitik) * 1.3) + ' dari titik jemput' : '';
+                    waStatus('ok', '✓ Lokasi diterima dari ' + nama + jarak, fWa.patokan ? 'Patokan dari penerima: ' + fWa.patokan : '');
+                    a.hidden = true; $('kp-f-wa-salin').hidden = true;
+                    cekForm();
+                    try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) {}
+                }, (e) => { console.warn('[Kirim Paket] dengar lokasi', e && e.code); });
+            };
+            $('kp-f-wa-salin').onclick = async () => {
+                if (!fWa.pesan) return;
+                try { await navigator.clipboard.writeText(fWa.pesan); toast('Pesan disalin'); }
+                catch (e) { toast('Gagal menyalin, kirim lewat tombol WhatsApp ya.'); }
+            };
+            // form ditutup (tombol kembali / Back HP) -> berhenti mendengarkan link
+            new MutationObserver(() => { if ($('kp-form').hidden && fWa.token) hentiWa(false); }).observe($('kp-form'), { attributes: true, attributeFilter: ['hidden'] });
+
             $('kp-f-simpan').onclick = () => {
-                if ($('kp-f-simpan').disabled) return;
-                if (S.penerima.length >= T.maksPenerima) { toast('Maksimal ' + T.maksPenerima + ' penerima sekali kirim.'); return; }
-                S.penerima.push({ id: 'pk' + acak(), nama: $('kp-f-nama').value.trim().slice(0, 60), hp: hpBersih($('kp-f-hp').value), alamat: fTitik.alamat,
-                    patokan: $('kp-f-patokan').value.trim().slice(0, 300), lat: fTitik.lat, lng: fTitik.lng, jarakKm: null, instan: null });
+                if ($('kp-f-simpan').disabled || !fTitik) return;
+                if (!fEdit && S.penerima.length >= T.maksPenerima) { toast('Maksimal ' + T.maksPenerima + ' penerima sekali kirim.'); return; }
+                const dariWa = fCara === 'wa' && fWa.diterima;
+                const patokanIsi = $('kp-f-patokan').value.trim();
+                const data = {
+                    nama: bersihNama($('kp-f-nama').value), hp: hpBersih($('kp-f-hp').value), alamat: fTitik.alamat,
+                    patokan: [patokanIsi, dariWa && fWa.patokan ? 'Dari penerima: ' + fWa.patokan : ''].filter(Boolean).join(' · ').slice(0, 300),
+                    lat: fTitik.lat, lng: fTitik.lng, jarakKm: null, instan: null
+                };
+                if (fEdit) {
+                    const lama = S.penerima.find((p) => p.id === fEdit);
+                    if (lama) Object.assign(lama, data, { sumber: dariWa ? 'wa' : (lama.lat === data.lat && lama.lng === data.lng ? lama.sumber : 'sendiri') });
+                } else S.penerima.push(Object.assign({ id: 'pk' + acak(), sumber: dariWa ? 'wa' : 'sendiri' }, data));
+                if (dariWa) { const t = fWa.token; fWa.token = ''; if (fWa.unsub) { try { fWa.unsub(); } catch (e) {} fWa.unsub = null; } updateDoc(doc(db, 'antar_lokasi', t), { status: 'dipakai', dipakaiAt: serverTimestamp() }).catch(() => {}); hentiWa(false); }
+                fEdit = null;
                 tutup('kp-form');
                 hitungSemua();
             };
@@ -22367,13 +22582,14 @@ body.gm-terkunci { overflow: hidden; }
      ===================================================================================== -->
 <style id="gaya-1des">
     /* ---------- 1. HEADER GAMBAR ---------- */
-    .bhh-bar { position: -webkit-sticky; position: sticky; top: 0; z-index: 1100; height: 60px; margin-bottom: -60px; display: flex; align-items: center; gap: 8px; padding: 0 14px; box-sizing: border-box; color: #fff; transition: background-color .25s, box-shadow .25s; }
+    .bhh-bar { position: -webkit-sticky; position: sticky; top: 0; z-index: 1100; height: 72px; margin-bottom: -72px; display: flex; align-items: center; gap: 8px; padding: 0 14px; box-sizing: border-box; color: #fff; transition: background-color .25s, box-shadow .25s; }
     .bhh-bar[hidden], .bhh[hidden] { display: none !important; }
     .bhh-bar.padat { background: #FF6A00; box-shadow: 0 4px 14px rgba(230, 82, 0, .25); }
-    .bhh-logo { font-weight: 800; font-size: 17px; letter-spacing: .08em; margin-right: auto; text-shadow: 0 1px 4px rgba(0, 0, 0, .25); }
+    .bhh-kiri { margin-right: auto; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+    .bhh-logo { font-weight: 800; font-size: 17px; letter-spacing: .08em; line-height: 1.1; text-shadow: 0 1px 4px rgba(0, 0, 0, .25); }
     .bhh-bar.padat .bhh-logo { text-shadow: none; }
     .bhh-lok, .bhh-cari { height: 36px; border: 1px solid rgba(255, 255, 255, .7); background: rgba(0, 0, 0, .2); color: #fff; border-radius: 99px; font: inherit; font-size: 12.5px; font-weight: 700; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
-    .bhh-lok { padding: 0 12px; max-width: 46vw; }
+    .bhh-lok { padding: 0 10px; max-width: 60vw; height: 28px !important; font-size: 12px !important; }
     .bhh-lok span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .bhh-cari { width: 36px; justify-content: center; padding: 0; font-size: 17px; }
     .bhh-bar.padat .bhh-lok, .bhh-bar.padat .bhh-cari { background: rgba(255, 255, 255, .16); }
@@ -22434,6 +22650,53 @@ body.gm-terkunci { overflow: hidden; }
     #page-home .bh-grid .bh-tag { top: 0 !important; right: auto !important; left: 50%; transform: translateX(-50%); }
     #page-home .bh-grid .bh-s:active { background: #FFF1E5 !important; }
 
+    /* ---------- (1 Des 2026, c) BERANDA RINGKAS: layanan 2 baris + Lihat semua, cari di bar atas ---------- */
+    #page-home .bh-head .bh-cari { display: none !important; }
+    #page-home .bh-grid .bh-s.bhl-lebih { display: none !important; }
+    #page-home .bh-top { gap: 8px; }
+    #page-home .bh-top .bh-status { margin-left: auto; }
+    .bho-cari { width: 38px; height: 38px; flex: none; border-radius: 50%; border: 0; background: #fff; color: #E85300; display: grid; place-items: center; font-size: 18px; cursor: pointer; box-shadow: 0 3px 8px rgba(120, 40, 0, .18); }
+    .bho-cari:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    #page-home.bhh-aktif .bho-cari { display: none; }
+    #page-home:not(.bhh-aktif) .bh-sapa { min-height: 0 !important; margin-top: 12px !important; align-items: center !important; }
+    #page-home:not(.bhh-aktif) .bh-maskot { width: 112px !important; margin: -8px -4px -20px 0 !important; }
+    #page-home:not(.bhh-aktif) .bh-maskot::before { width: 104px; height: 104px; bottom: 14px; }
+    #page-home:not(.bhh-aktif) .bh-nama { font-size: 25px !important; }
+    #page-home #akses-cepat-layanan-lainnya > .bh-judul { align-items: center; }
+    .bhl-lihat { border: 0; background: none; font: inherit; font-size: 13.5px; font-weight: 800; color: #C2410C; padding: 6px 0 6px 10px; min-height: 40px; cursor: pointer; }
+    .bhl-lihat:focus-visible { outline: 2px solid #FF6A00; outline-offset: 2px; border-radius: 8px; }
+    .bhl-lapis { position: fixed; inset: 0; z-index: 12500; background: rgba(31, 22, 17, .5); display: flex; align-items: flex-end; justify-content: center; font-family: 'Plus Jakarta Sans', sans-serif; }
+    .bhl-lapis[hidden] { display: none; }
+    .bhl-sheet { width: 100%; max-width: var(--max-width, 480px); max-height: 88vh; overflow-y: auto; background: #fff; border-radius: 24px 24px 0 0; padding: 10px 14px max(22px, env(safe-area-inset-bottom)); box-sizing: border-box; animation: ckBsNaik .25s ease-out; }
+    .bhl-grab { display: block; width: 44px; height: 5px; border-radius: 99px; background: #E3D6CA; margin: 0 auto 10px; }
+    .bhl-kepala { display: flex; align-items: center; justify-content: space-between; padding: 0 2px; }
+    .bhl-kepala h3 { margin: 0; font-size: 18px; font-weight: 800; color: #1F1611; }
+    .bhl-tutup { width: 40px; height: 40px; border-radius: 50%; border: 0; background: #F4EEE8; color: #3B2F26; font-size: 18px; font-weight: 800; cursor: pointer; }
+    .bhl-sub { font-size: 12.5px; font-weight: 800; color: #8A7B6E; letter-spacing: .04em; margin: 14px 2px 4px; }
+    .bhl-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 2px; }
+    .bhl-grid .bh-s { position: relative; background: transparent !important; border: 0 !important; box-shadow: none !important; min-height: 0 !important; padding: 8px 2px 6px !important; gap: 4px !important; display: flex; flex-direction: column !important; align-items: center !important; justify-content: flex-start !important; text-align: center !important; font: inherit; cursor: pointer; border-radius: 14px; grid-column: auto !important; grid-row: auto !important; }
+    .bhl-grid .bh-ikon, .bhl-grid .bh-food-ikon { width: 64px !important; height: 64px !important; background: transparent !important; box-shadow: none !important; animation: none !important; display: grid; place-items: center; }
+    .bhl-grid .bh-img, .bhl-grid .bh-food-img { width: 58px !important; height: 58px !important; animation: none !important; object-fit: contain; }
+    .bhl-grid .bh-food-sub, .bhl-grid .bh-gelembung, .bhl-grid .bh-sr { display: none !important; }
+    .bhl-grid .bh-food-judul, .bhl-grid .bh-nm { font-size: 12.5px !important; font-weight: 800 !important; color: #3B2F26 !important; }
+    .bhl-grid .bh-tag { position: absolute; top: 0; left: 50%; transform: translateX(-50%); font-size: 9px; font-weight: 800; background: #EEF1F4; color: #64748B; padding: 2px 6px; border-radius: 99px; }
+    .bhl-grid .bh-segera .bh-ikon, .bhl-grid .bh-segera .bh-nm { opacity: .55; }
+    .bhl-grid .bh-s:active { background: #FFF1E5 !important; }
+    /* ---------- (1 Des 2026, c) NGOJEK: peta lebar sampai atas, tombol mengambang, lembar bawah putih ----------
+       Hanya Ngojek (#ride-wrap.rr-ojek) dan hanya tahap rute (peta + tarif). Tahap cari lokasi tetap seperti biasa.
+       Browser lama tanpa dukungan :has() tetap memakai tampilan lama. */
+    .rr-o-kembali { display: none; }
+    #page-service-form:has(#ride-wrap.rr-ojek #mode-maps-container.rr-rute) > .sub-header { display: none !important; }
+    #page-service-form:has(#ride-wrap.rr-ojek #mode-maps-container.rr-rute) > div:not(.sub-header) { padding: 0 !important; }
+    #ride-wrap.rr-ojek:has(#mode-maps-container.rr-rute) { padding: 0 !important; margin: 0 !important; border: 0 !important; box-shadow: none !important; background: transparent !important; }
+    #ride-wrap.rr-ojek #mode-maps-container.rr-rute { position: fixed; top: 0; left: 0; right: 0; max-width: var(--max-width, 480px); margin: 0 auto; height: 62vh; min-height: 330px; border-radius: 0; border: 0; z-index: 1; }
+    #ride-wrap.rr-ojek:has(#mode-maps-container.rr-rute) .rr-o-kembali { display: grid; place-items: center; position: fixed; z-index: 6; top: max(14px, env(safe-area-inset-top)); left: max(14px, calc(50% - var(--max-width, 480px) / 2 + 14px)); width: 46px; height: 46px; border-radius: 50%; border: 0; background: #fff; color: #1F1611; font-size: 22px; box-shadow: 0 4px 14px rgba(0, 0, 0, .16); cursor: pointer; }
+    #ride-wrap.rr-ojek:has(#mode-maps-container.rr-rute) .rr-ganti { position: fixed; z-index: 6; top: max(14px, env(safe-area-inset-top)); left: max(70px, calc(50% - var(--max-width, 480px) / 2 + 70px)); height: 46px; margin: 0 !important; padding: 0 16px !important; border-radius: 99px !important; background: #fff !important; color: #C2410C !important; font-size: 14px !important; font-weight: 800 !important; box-shadow: 0 4px 14px rgba(0, 0, 0, .16); }
+    #ride-wrap.rr-ojek #mode-maps-container.rr-rute .rr-float { top: 72px; }
+    #ride-wrap.rr-ojek:has(#mode-maps-container.rr-rute) #route-summary { position: relative; z-index: 2; margin: calc(62vh - 24px) 0 0 !important; min-height: calc(38vh + 24px); box-sizing: border-box; border: 0 !important; border-radius: 24px 24px 0 0 !important; padding: 10px 16px max(20px, env(safe-area-inset-bottom)) !important; box-shadow: 0 -6px 20px rgba(0, 0, 0, .08) !important; background: #fff !important; }
+    #ride-wrap.rr-ojek:has(#mode-maps-container.rr-rute) #route-summary::before { content: ""; display: block; width: 44px; height: 5px; border-radius: 99px; background: #E3D6CA; margin: 0 auto 12px; }
+    #ride-wrap.rr-ojek:has(#mode-maps-container.rr-rute) #loading-route { position: relative; z-index: 2; margin-top: calc(62vh - 24px) !important; }
+    #ride-wrap.rr-ojek .rr-o-kembali:focus-visible, #ride-wrap.rr-ojek .rr-ganti:focus-visible { outline: 3px solid #FFB27A; outline-offset: 2px; }
     /* ---------- 4. KOTAK CHAT ADMIN: putih bergaris ---------- */
     #page-home .pc-etalase { background: #fff !important; border: 1.5px solid #F6C7A3 !important; border-radius: 24px; }
     #page-home .pc-etalase::before { content: ""; left: auto; right: -40px; top: -60px; bottom: auto; width: 170px; height: 170px; border-radius: 50%; background: transparent; border: 2px solid #FFE1CB; box-shadow: 0 0 0 16px #FFF6EF; }
@@ -22573,6 +22836,65 @@ body.gm-terkunci { overflow: hidden; }
         isi.forEach((x) => lembar.appendChild(x));   // elemen yang sama dipindah (id, isi & pendengar tidak berubah)
     })();
 
+    /* ---------- (1 Des 2026, c) LAYANAN 2 BARIS + "Lihat semua", tombol cari di header oranye ---------- */
+    (function layananRingkas() {
+        const top = document.querySelector('#page-home .bh-head .bh-top');
+        if (top && !top.querySelector('.bho-cari')) {
+            const c = document.createElement('button'); c.type = 'button'; c.className = 'bho-cari'; c.setAttribute('aria-label', 'Cari menu atau warung');
+            const i = document.createElement('i'); i.className = 'ph-bold ph-magnifying-glass'; i.setAttribute('aria-hidden', 'true'); c.appendChild(i);
+            c.addEventListener('click', () => { if (typeof window.openSearchModal === 'function') window.openSearchModal(); });
+            top.appendChild(c);
+        }
+        const sek = $('akses-cepat-layanan-lainnya'), grid = sek && sek.querySelector('.bh-grid');
+        if (!grid) return;
+        const item = Array.from(grid.children).filter((x) => x.classList.contains('bh-s'));
+        item.forEach((b, i) => b.classList.toggle('bhl-lebih', i >= 8));
+        if (item.length <= 8) return;
+        const judul = sek.querySelector(':scope > .bh-judul');
+        const lapis = document.createElement('div'); lapis.className = 'bhl-lapis'; lapis.hidden = true;
+        lapis.setAttribute('role', 'dialog'); lapis.setAttribute('aria-modal', 'true'); lapis.setAttribute('aria-labelledby', 'bhl-judul');
+        const sheet = document.createElement('div'); sheet.className = 'bhl-sheet';
+        const grab = document.createElement('span'); grab.className = 'bhl-grab'; grab.setAttribute('aria-hidden', 'true');
+        const kep = document.createElement('div'); kep.className = 'bhl-kepala';
+        const h3 = document.createElement('h3'); h3.id = 'bhl-judul'; h3.textContent = 'Semua layanan';
+        const x = document.createElement('button'); x.type = 'button'; x.className = 'bhl-tutup'; x.textContent = '✕'; x.setAttribute('aria-label', 'Tutup');
+        kep.append(h3, x);
+        const isi = document.createElement('div');
+        sheet.append(grab, kep, isi); lapis.appendChild(sheet); document.body.appendChild(lapis);
+        let asal = null;
+        const tutup = () => { if (lapis.hidden) return; lapis.hidden = true; if (asal) try { asal.focus({ preventScroll: true }); } catch (e) {} };
+        function bagian(judulTeks, daftar) {
+            if (!daftar.length) return;
+            isi.appendChild(Object.assign(document.createElement('div'), { className: 'bhl-sub', textContent: judulTeks }));
+            const g = document.createElement('div'); g.className = 'bhl-grid';
+            daftar.forEach((b) => {
+                const c = b.cloneNode(true);   // salinan tombol yang sama (aksi onclick-nya ikut), hanya untuk lembar ini
+                c.classList.remove('bhl-lebih'); c.removeAttribute('id');
+                c.addEventListener('click', tutup);
+                g.appendChild(c);
+            });
+            isi.appendChild(g);
+        }
+        function buka(ev) {
+            asal = ev && ev.currentTarget;
+            isi.textContent = '';
+            const semua = Array.from(grid.children).filter((b) => b.classList.contains('bh-s'));
+            bagian('TERSEDIA', semua.filter((b) => !b.classList.contains('bh-segera')));
+            bagian('SEGERA HADIR', semua.filter((b) => b.classList.contains('bh-segera')));
+            lapis.hidden = false;
+            setTimeout(() => { try { x.focus({ preventScroll: true }); } catch (e) {} }, 30);
+        }
+        x.addEventListener('click', tutup);
+        lapis.addEventListener('click', (e) => { if (e.target === lapis) tutup(); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') tutup(); });
+        if (judul) {
+            const area = judul.querySelectorAll('span')[1]; if (area) area.hidden = true;
+            const l = document.createElement('button'); l.type = 'button'; l.className = 'bhl-lihat'; l.textContent = 'Lihat semua ›'; l.setAttribute('aria-haspopup', 'dialog');
+            l.addEventListener('click', buka);
+            judul.appendChild(l);
+        }
+    })();
+
     /* ---------- TEKS DI KOTAK CHAT ADMIN ---------- */
     const atas = document.querySelector('#pc-slot-beranda .pc-et-atas');
     if (atas && !document.querySelector('.pc-et-info')) {
@@ -22606,7 +22928,8 @@ body.gm-terkunci { overflow: hidden; }
         const cari = el('button', 'bhh-cari'); cari.type = 'button'; cari.setAttribute('aria-label', 'Cari menu atau warung');
         const ikC = el('i', 'ph-bold ph-magnifying-glass'); ikC.setAttribute('aria-hidden', 'true'); cari.appendChild(ikC);
         cari.addEventListener('click', () => { if (typeof window.openSearchModal === 'function') window.openSearchModal(); });
-        bar.append(logo, lok, cari);
+        const kiri = el('div', 'bhh-kiri'); kiri.append(logo, lok);   // (1 Des 2026, c) badge lokasi di bawah tulisan PROJEKGO
+        bar.append(kiri, cari);
         const hero = el('div', 'bhh'); hero.id = 'bhh'; hero.hidden = true; hero.setAttribute('aria-roledescription', 'carousel'); hero.setAttribute('aria-label', 'Info ProjekGo');
         const rel = el('div', 'bhh-rel'); const dots = el('div', 'bhh-dots'); dots.setAttribute('aria-hidden', 'true');
         hero.append(rel, dots);
