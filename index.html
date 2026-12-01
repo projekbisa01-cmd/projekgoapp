@@ -13086,11 +13086,39 @@ body.gm-terkunci { overflow: hidden; }
             const hal = document.getElementById('page-service-form');
             if (!hal) return;
             const kotak = document.getElementById('mode-maps-container');
+            const ringkas = document.getElementById('route-summary');
+            const adaTarif = !!(ringkas && ringkas.style.display !== 'none');
             const nyala = !!(document.querySelector('#ride-wrap.rr-ojek') && kotak
-                && kotak.classList.contains('rr-rute') && kotak.style.display !== 'none'
-                && locationInputMode === 'maps');
-            hal.classList.toggle('pg-ojek-rute', nyala);
+                && kotak.style.display !== 'none' && locationInputMode === 'maps'
+                && (kotak.classList.contains('rr-rute') || adaTarif));
+            // (1 Des g) kartu tarif sudah tampil tapi peta belum tahap rute -> samakan
+            if (nyala && adaTarif && !kotak.classList.contains('rr-rute')) { kotak.classList.add('rr-rute'); kotak.classList.remove('rr-cari'); }
+            if (hal.classList.contains('pg-ojek-rute') !== nyala) {
+                hal.classList.toggle('pg-ojek-rute', nyala);
+                if (nyala) window.rrPasPeta && setTimeout(window.rrPasPeta, 200);
+            }
         };
+        // (1 Des g) Rute di peta tidak tertutup kartu bawah & kotak lokasi atas
+        window.rrPasPeta = () => {
+            const peta = window.rideRouteMap;
+            if (!peta || typeof google === 'undefined' || !google.maps) return;
+            google.maps.event.trigger(peta, 'resize');
+            if (!window.rrBatasRute) return;
+            const hal = document.getElementById('page-service-form');
+            if (hal && hal.classList.contains('pg-ojek-rute')) {
+                const ringkas = document.getElementById('route-summary');
+                const fl = document.querySelector('#mode-maps-container .rr-float');
+                const atas = (fl && fl.offsetParent) ? Math.round(fl.getBoundingClientRect().bottom) + 16 : 84;
+                const bawah = ringkas ? Math.round(ringkas.offsetHeight) + 16 : 300;
+                try { peta.fitBounds(window.rrBatasRute, { top: atas, bottom: bawah, left: 36, right: 36 }); return; } catch (e) {}
+            }
+            peta.fitBounds(window.rrBatasRute);
+        };
+        // jaga-jaga: periksa ulang saat halaman layanan terbuka
+        setInterval(() => {
+            const hal = document.getElementById('page-service-form');
+            if (hal && (hal.classList.contains('pg-ojek-rute') || document.querySelector('#ride-wrap.rr-ojek'))) window.rrOjekLayar();
+        }, 700);
 
         window.rrTahap = (tahap) => {
             const kotak = document.getElementById('mode-maps-container');
@@ -13099,10 +13127,7 @@ body.gm-terkunci { overflow: hidden; }
             kotak.classList.toggle('rr-cari', tahap !== 'rute');
             window.rrOjekLayar();
             if (tahap === 'rute' && window.rideRouteMap && typeof google !== 'undefined' && google.maps) {
-                setTimeout(() => {
-                    google.maps.event.trigger(window.rideRouteMap, 'resize');
-                    if (window.rrBatasRute) window.rideRouteMap.fitBounds(window.rrBatasRute);
-                }, 150);
+                setTimeout(() => { window.rrPasPeta(); }, 150);   // (1 Des g)
             }
         };
 
@@ -22613,11 +22638,11 @@ body.gm-terkunci { overflow: hidden; }
     .bhh-rel { display: flex; width: 100%; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
     .bhh-rel::-webkit-scrollbar { display: none; }
     .bhh-rel img { flex: 0 0 100%; width: 100%; height: 100%; object-fit: cover; scroll-snap-align: center; display: block; }
-    .bhh-dots { position: absolute; right: 18px; bottom: 14px; z-index: 2; display: flex; gap: 5px; }
+    .bhh-dots { position: absolute; right: 18px; bottom: 76px; z-index: 2; display: flex; gap: 5px; }
     .bhh-dots span { width: 6px; height: 6px; border-radius: 99px; background: rgba(255, 255, 255, .6); transition: width .25s; }
     .bhh-dots span.on { width: 18px; background: #fff; }
     /* kartu sapaan menumpang di bawah gambar */
-    #page-home.bhh-aktif .bh-head { background: #fff !important; color: #1F1611 !important; margin: 0 !important; padding: 18px 16px 4px !important; border-radius: 24px 24px 0 0 !important; box-shadow: 0 -8px 18px rgba(40, 20, 0, .10) !important; z-index: 1; overflow: visible !important; }
+    #page-home.bhh-aktif .bh-head { background: #fff !important; color: #1F1611 !important; margin: -26px 0 0 !important; padding: 18px 16px 4px !important; border-radius: 24px 24px 0 0 !important; box-shadow: 0 -8px 18px rgba(40, 20, 0, .10) !important; z-index: 1; overflow: visible !important; }
     #page-home.bhh-aktif .bh-head::after, #page-home.bhh-aktif .bh-bulat, #page-home.bhh-aktif .bh-maskot, #page-home.bhh-aktif .bh-lokasi { display: none !important; }
     #page-home.bhh-aktif .bh-top { justify-content: flex-end; margin-bottom: -26px; }
     #page-home.bhh-aktif .bh-sapa { min-height: 0 !important; margin-top: 0 !important; padding-right: 118px; }
@@ -22703,13 +22728,22 @@ body.gm-terkunci { overflow: hidden; }
     #page-service-form.pg-ojek-rute > .sub-header { display: none !important; }
     #page-service-form.pg-ojek-rute > div:not(.sub-header) { padding: 0 !important; }
     #page-service-form.pg-ojek-rute #ride-wrap.rr-ojek { padding: 0 !important; margin: 0 !important; border: 0 !important; box-shadow: none !important; background: transparent !important; }
-    #page-service-form.pg-ojek-rute #ride-wrap.rr-ojek #mode-maps-container.rr-rute { position: fixed; top: 0; left: 0; right: 0; max-width: var(--max-width, 480px); margin: 0 auto; height: 62vh; min-height: 330px; border-radius: 0; border: 0; z-index: 1; }
+    #page-service-form.pg-ojek-rute #ride-wrap.rr-ojek #mode-maps-container { position: fixed; top: 0; bottom: 0; left: 0; right: 0; max-width: var(--max-width, 480px); margin: 0 auto; height: auto !important; min-height: 0 !important; border-radius: 0 !important; border: 0 !important; padding: 0 !important; z-index: 1; }
+    #page-service-form.pg-ojek-rute #ride-wrap.rr-ojek #ride-route-map { display: block !important; position: absolute !important; inset: 0 !important; width: 100% !important; height: 100% !important; border-radius: 0 !important; }
+    #page-service-form.pg-ojek-rute #suggested-locations, #page-service-form.pg-ojek-rute #mode-manual-container, #page-service-form.pg-ojek-rute #ride-wrap.rr-ojek .rr-pil-baris { display: none !important; }
     #page-service-form.pg-ojek-rute #ride-wrap.rr-ojek .rr-o-kembali { display: grid; place-items: center; position: fixed; z-index: 6; top: max(14px, env(safe-area-inset-top)); left: max(14px, calc(50% - var(--max-width, 480px) / 2 + 14px)); width: 46px; height: 46px; border-radius: 50%; border: 0; background: #fff; color: #1F1611; font-size: 22px; box-shadow: 0 4px 14px rgba(0, 0, 0, .16); cursor: pointer; }
     #page-service-form.pg-ojek-rute #ride-wrap.rr-ojek .rr-ganti { position: fixed; z-index: 6; top: max(14px, env(safe-area-inset-top)); left: max(70px, calc(50% - var(--max-width, 480px) / 2 + 70px)); height: 46px; margin: 0 !important; padding: 0 16px !important; border-radius: 99px !important; background: #fff !important; color: #C2410C !important; font-size: 14px !important; font-weight: 800 !important; box-shadow: 0 4px 14px rgba(0, 0, 0, .16); }
-    #page-service-form.pg-ojek-rute #ride-wrap.rr-ojek #mode-maps-container .rr-float { top: 72px; }
-    #page-service-form.pg-ojek-rute #ride-wrap.rr-ojek #route-summary { position: relative; z-index: 2; margin: calc(62vh - 24px) 0 0 !important; min-height: calc(38vh + 24px); box-sizing: border-box; border: 0 !important; border-radius: 24px 24px 0 0 !important; padding: 10px 16px max(20px, env(safe-area-inset-bottom)) !important; box-shadow: 0 -6px 20px rgba(0, 0, 0, .08) !important; background: #fff !important; }
+    #page-service-form.pg-ojek-rute #ride-wrap.rr-ojek #mode-maps-container .rr-float { position: absolute !important; top: calc(max(14px, env(safe-area-inset-top)) + 56px) !important; left: 14px !important; right: 14px !important; padding: 8px 10px !important; border-radius: 18px !important; background: #fff !important; box-shadow: 0 4px 16px rgba(0, 0, 0, .14) !important; }
+    /* (1 Des h) kotak lokasi jemput/tujuan disembunyikan di tahap rute; "Tunai" disembunyikan, sisa "Catatan untuk rider" */
+    #page-service-form.pg-ojek-rute #ride-wrap.rr-ojek #mode-maps-container .rr-float { display: none !important; }
+    #ride-wrap.rr-ojek .rr-bayar .rr-bayar-tunai { display: none !important; }
+    #ride-wrap.rr-ojek .rr-bayar button { border-left: 0; justify-content: flex-start; padding-left: 6px; }
+    #page-service-form.pg-ojek-rute #ride-wrap.rr-ojek .rr-float .rr-in { height: 38px !important; min-height: 38px !important; font-size: 13px !important; }
+    #page-service-form.pg-ojek-rute #ride-wrap.rr-ojek .rr-float .rr-pin { width: 38px !important; height: 38px !important; }
+    #page-service-form.pg-ojek-rute #ride-wrap.rr-ojek .rr-float .rr-lajur + .rr-lajur { margin-top: 6px !important; }
+    #page-service-form.pg-ojek-rute #ride-wrap.rr-ojek #route-summary { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; max-width: var(--max-width, 480px); margin: 0 auto !important; max-height: 64vh; overflow-y: auto; overscroll-behavior: contain; animation: none !important; box-sizing: border-box; border: 0 !important; border-radius: 24px 24px 0 0 !important; padding: 10px 16px max(20px, env(safe-area-inset-bottom)) !important; box-shadow: 0 -6px 20px rgba(0, 0, 0, .08) !important; background: #fff !important; }
     #page-service-form.pg-ojek-rute #ride-wrap.rr-ojek #route-summary::before { content: ""; display: block; width: 44px; height: 5px; border-radius: 99px; background: #E3D6CA; margin: 0 auto 12px; }
-    #page-service-form.pg-ojek-rute #ride-wrap.rr-ojek #loading-route { position: relative; z-index: 2; margin-top: calc(62vh - 24px) !important; }
+    #page-service-form.pg-ojek-rute #ride-wrap.rr-ojek #loading-route { position: fixed; z-index: 5; left: 0; right: 0; bottom: 0; max-width: var(--max-width, 480px); margin: 0 auto !important; border-radius: 24px 24px 0 0 !important; padding-bottom: max(20px, env(safe-area-inset-bottom)) !important; }
     #ride-wrap.rr-ojek .rr-o-kembali:focus-visible, #ride-wrap.rr-ojek .rr-ganti:focus-visible { outline: 3px solid #FFB27A; outline-offset: 2px; }
     /* ---------- 4. KOTAK CHAT ADMIN: putih bergaris ---------- */
     #page-home .pc-etalase { background: #fff !important; border: 1.5px solid #F6C7A3 !important; border-radius: 24px; }
