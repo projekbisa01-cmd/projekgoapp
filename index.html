@@ -10884,11 +10884,12 @@ body.gm-terkunci { overflow: hidden; }
                 </button>
                 <div class="ck-bayar2-langsung" id="ck-bayar-langsung" hidden><i class="ph-fill ph-money" aria-hidden="true"></i>Pesanan langsung ke warung: bayar tunai ke rider saat pesanan sampai.</div>
                 <div id="qris-container" style="display:none; margin-top:12px; text-align:center;">
-                    <img src="https://i.ibb.co.com/Q38N4DB5/QRIS-5.jpg" alt="QRIS Projekgo" style="width:100%; max-width:200px; border-radius:12px; box-shadow:0 4px 15px rgba(0,0,0,0.1); margin-bottom:12px;">
+                    <img id="qris-img" src="${(window.pgQrisUrl && window.pgQrisUrl()) || 'https://i.ibb.co.com/Q38N4DB5/QRIS-5.jpg'}" alt="QRIS Projekgo" style="width:100%; max-width:200px; border-radius:12px; box-shadow:0 4px 15px rgba(0,0,0,0.1); margin-bottom:12px;">
                     <br>
-                    <a href="https://i.ibb.co.com/Q38N4DB5/QRIS-5.jpg" target="_blank" rel="noopener" download="QRIS_Projekgo.jpg" style="background:#1e88e5; color:white; padding:10px 16px; border-radius:10px; font-weight:800; font-size:13px; text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
+                    <a id="qris-unduh" href="${(window.pgQrisUrl && window.pgQrisUrl()) || 'https://i.ibb.co.com/Q38N4DB5/QRIS-5.jpg'}" target="_blank" rel="noopener" download="QRIS_Projekgo.jpg" style="background:#1e88e5; color:white; padding:10px 16px; border-radius:10px; font-weight:800; font-size:13px; text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
                         <i class="ph-bold ph-download-simple"></i> Download / buka QRIS
                     </a>
+                    <div id="qris-nama" class="qris-nama" hidden></div>
                     <div style="font-size:12px; color:#1565c0; margin-top:8px;">Kalau transfer, kirim buktinya ke admin lewat WhatsApp ya.</div>
                 </div>
 
@@ -22212,7 +22213,7 @@ body.gm-terkunci { overflow: hidden; }
             const jam = (t) => { const m = typeof t === 'number' ? t : ms(t); if (!m) return ''; const d = new Date(m); return String(d.getHours()).padStart(2, '0') + '.' + String(d.getMinutes()).padStart(2, '0'); };
             const tost = (t) => { try { if (typeof window.showToast === 'function') window.showToast(t); } catch (e) {} };
             const ID_OK = /^[A-Za-z0-9]{20}$/;
-            const QRIS = 'https://i.ibb.co.com/Q38N4DB5/QRIS-5.jpg';
+            const QRIS = 'https://i.ibb.co.com/Q38N4DB5/QRIS-5.jpg';   // bawaan; (2 Des 2026) diganti pengaturan admin lewat window.pgQrisUrl()
             const AKTIF = ['cek', 'ke_warung', 'dibuat', 'siap', 'diantar', 'ditolak'];
             const ALASAN = { habis: 'ada menu yang habis', tutup: 'warung mau tutup / sudah tutup', ramai: 'warung sedang terlalu ramai', lain: 'alasan lain' };
             let atur = null, uid = '', aktif = {}, henti = null, hentiSatu = null, dibuka = '', satu = null, statusLama = {};
@@ -22406,7 +22407,8 @@ body.gm-terkunci { overflow: hidden; }
                         const k = el('div', 'pfk-k biru pfk-qris');
                         k.appendChild(el('b', '', 'Bayar dulu lewat QRIS: ' + rp(o.total)));
                         k.appendChild(el('div', 'pfk-kecil', 'Karena ini pesanan pertamamu dengan belanja cukup besar, pembayaran QRIS dulu supaya warung bisa langsung memasak. Setelah admin memastikan uangnya masuk, pesanan diteruskan ke warung.'));
-                        const img = el('img'); img.src = QRIS; img.alt = 'QRIS ProjekGo'; img.loading = 'lazy'; k.appendChild(img);
+                        const img = el('img'); img.src = (typeof window.pgQrisUrl === 'function' && window.pgQrisUrl()) || QRIS; img.alt = 'QRIS ProjekGo'; img.loading = 'lazy'; k.appendChild(img);
+                        const qn = typeof window.pgQrisNama === 'function' ? window.pgQrisNama() : ''; if (qn) k.appendChild(el('div', 'qris-nama', 'Saat scan, pastikan nama penerima: ' + qn));
                         if (o.qris_status === 'menunggu') {
                             const b = el('button', 'pfk-btn hj', 'Saya sudah bayar'); b.type = 'button';
                             b.addEventListener('click', () => { if (window.confirm('Sudah membayar ' + rp(o.total) + ' lewat QRIS?')) ubah({ qris_status: 'dikirim', qris_klaim_at: serverTimestamp() }, 'Terima kasih! Admin segera mengecek.'); });
@@ -23363,6 +23365,47 @@ body.gm-terkunci { overflow: hidden; }
     }
     salin(); setInterval(salin, 1500);
 })();
+</script>
+
+<!-- (2 Des 2026, e) QRIS pelanggan diatur admin (Kelola Rider › Atur QRIS) lewat atur_publik/qris_pelanggan -->
+<style id="gaya-2des-e">
+    .qris-nama { margin: 8px auto 0; max-width: 260px; background: #ECFDF5; color: #065F46; border: 1px solid #A7F3D0; border-radius: 10px; padding: 7px 10px; font-size: 12px; font-weight: 700; line-height: 1.4; text-align: center; overflow-wrap: anywhere; }
+    .qris-nama[hidden] { display: none; }
+</style>
+<script type="module">
+    import { getApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, doc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+    (function qrisPelanggan() {
+        const $ = (id) => document.getElementById(id);
+        const KUNCI = 'pg_qris_pelanggan';
+        // hanya gambar dari Firebase Storage ProjekGo atau i.ibb.co, https, tanpa spasi / kutip / < > (dicek juga di rules)
+        const urlOk = (u) => typeof u === 'string' && u.length <= 500 && /^https:\/\/(i\.ibb\.co(\.com)?|firebasestorage\.googleapis\.com)\/[^\s"'<>\\]+$/i.test(u);
+        let data = { url: '', nama: '' };
+        window.pgQrisUrl = () => data.url;
+        window.pgQrisNama = () => data.nama;
+        function pasang(d) {
+            const url = d && urlOk(d.url) ? d.url : '';
+            const nama = d && typeof d.nama === 'string' ? d.nama.replace(/[\u0000-\u001f]/g, '').trim().slice(0, 40) : '';
+            data = { url, nama };
+            terapkan();
+        }
+        // halaman konfirmasi dibuat ulang setiap dibuka, jadi gambar & nama dipasang lagi bila perlu
+        function terapkan() {
+            const { url, nama } = data;
+            const im = $('qris-img'), a = $('qris-unduh'), n = $('qris-nama');
+            if (url) { if (im && im.getAttribute('src') !== url) im.src = url; if (a) a.href = url; }
+            if (n) { const tk = nama ? 'Saat scan, pastikan nama penerima: ' + nama : ''; if (n.textContent !== tk) n.textContent = tk; n.hidden = !nama; }
+        }
+        setInterval(terapkan, 1000);
+        try { const c = JSON.parse(localStorage.getItem(KUNCI) || 'null'); if (c) pasang(c); } catch (e) {}
+        let app; try { app = getApp(); } catch (e) { return; }
+        onSnapshot(doc(getFirestore(app), 'atur_publik', 'qris_pelanggan'), (s) => {
+            const d = s.exists() ? s.data() : null;
+            const bersih = d ? { url: urlOk(d.url) ? d.url : '', nama: typeof d.nama === 'string' ? d.nama.slice(0, 40) : '' } : null;
+            try { if (bersih) localStorage.setItem(KUNCI, JSON.stringify(bersih)); else localStorage.removeItem(KUNCI); } catch (e) {}
+            pasang(bersih);
+        }, () => {});
+    })();
 </script>
 
 </body>
