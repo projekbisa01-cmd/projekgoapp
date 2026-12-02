@@ -6514,6 +6514,16 @@ body.gm-terkunci { overflow: hidden; }
             return String(manual || 'BUKA').toUpperCase() === 'BUKA';
         };
         const sidikWarungBuka = () => allVendors.filter(warungSedangBuka).map(v => v.id).sort().join('|');
+        // (2 Des 2026) Beranda D: warung yang sedang buka & punya menu, untuk deretan "Warung buka sekarang"
+        window.__pgWarungBeranda = () => {
+            try {
+                const bermenu = new Set(rawProducts.map(p => p.vendor_id));
+                const urut = (v) => (v.is_andalan === true ? 0 : 1000) + (typeof v.order_index === 'number' ? v.order_index : 999);
+                return (currentDisplayVendors || []).filter(v => v && warungSedangBuka(v) && bermenu.has(v.id))
+                    .sort((a, b) => urut(a) - urut(b)).slice(0, 10)
+                    .map(v => ({ id: String(v.id), nama: String(v.nama_warung || 'Warung'), area: String(v.area || v.lokasi || ''), foto: fotoUmkmAman(v.cover_photo) || fotoUmkmAman(v.shop_photo) || '' }));
+            } catch (e) { return []; }
+        };
         let __sidikWarungBuka = null;
         // Warung UMKM (Buku Menu) tampil di daftar dengan FOTO WARUNGNYA sendiri:
         // foto profil -> foto sampul -> gambar toko bawaan. Hanya alamat https:// yang dipakai.
@@ -22990,17 +23000,25 @@ body.gm-terkunci { overflow: hidden; }
         salinLok(); if (asal) new MutationObserver(salinLok).observe(asal, { childList: true, characterData: true, subtree: true });
 
         let daftar = [], aktif = false, idx = 0, jejak = '';
+        // pengaturan tiap gambar dari admin: pas 'p' = penuh (boleh terpotong), 'u' = utuh (tidak terpotong); y = posisi 0/50/100
+        const aturSah = (a) => ({ pas: (a && a.pas === 'u') ? 'u' : 'p', y: (a && [0, 50, 100].indexOf(a.y) >= 0) ? a.y : 50 });
         function pasang(d) {
-            const g = (d && Array.isArray(d.gambar) ? d.gambar : []).filter(urlOk).slice(0, MAKS);
+            // (2 Des 2026) gambar tidak valid dibuang BERSAMA pengaturannya, supaya urutan tetap cocok
+            const mentah = (d && Array.isArray(d.gambar) ? d.gambar : []), aturM = (d && Array.isArray(d.atur) ? d.atur : []);
+            const pasang2 = []; mentah.forEach((u, i) => { if (urlOk(u) && pasang2.length < MAKS) pasang2.push({ u, a: aturSah(aturM[i]) }); });
+            const g = pasang2.map((x) => x.u);
             const on = !!(d && d.aktif === true && g.length);
-            const j = (on ? '1' : '0') + '|' + g.join('|');
+            const j = (on ? '1' : '0') + '|' + pasang2.map((x) => x.u + '#' + x.a.pas + x.a.y).join('|');
             if (j === jejak) return; jejak = j;
             aktif = on; daftar = g; idx = 0;
             rel.textContent = ''; dots.textContent = '';
-            if (on) g.forEach((u, i) => {
+            if (on) pasang2.forEach(({ u, a }, i) => {
+                const sl = el('div', 'bhh-sl' + (a.pas === 'u' ? ' utuh' : ''));
+                if (a.pas === 'u') { const kb = el('div', 'bhh-kabur'); kb.style.backgroundImage = 'url("' + u + '")'; sl.appendChild(kb); }
                 const im = el('img'); im.alt = ''; im.decoding = 'async'; im.loading = i === 0 ? 'eager' : 'lazy'; im.referrerPolicy = 'no-referrer';
-                im.addEventListener('error', () => { im.remove(); const s = dots.children[0]; if (s) s.remove(); if (!rel.children.length) terapkan(false); });
-                im.src = u; rel.appendChild(im);
+                im.style.objectPosition = '50% ' + a.y + '%';
+                im.addEventListener('error', () => { sl.remove(); const s = dots.children[0]; if (s) s.remove(); if (!rel.children.length) terapkan(false); });
+                im.src = u; sl.appendChild(im); rel.appendChild(sl);
                 const s = el('span'); if (i === 0) s.className = 'on'; dots.appendChild(s);
             });
             dots.hidden = g.length < 2;
@@ -23010,9 +23028,15 @@ body.gm-terkunci { overflow: hidden; }
             aktif = on;
             bar.hidden = hero.hidden = !on;
             home.classList.toggle('bhh-aktif', on);
+            // (2 Des 2026, Beranda D) kartu sapaan masuk ke lembar, jadi satu kartu dengan Layanan yang melayang di atas banner
+            const lembar = home.querySelector(':scope > .bhs-lembar'), kepala = home.querySelector('.bh-head');
+            if (lembar && kepala) {
+                if (on && kepala.parentNode !== lembar) lembar.insertBefore(kepala, lembar.firstChild);
+                if (!on && kepala.parentNode === lembar) home.insertBefore(kepala, lembar);
+            }
             aturBar();
         }
-        function aturBar() { bar.classList.toggle('padat', !aktif || window.scrollY > Math.max(10, hero.offsetHeight - 70)); }
+        function aturBar() { bar.classList.toggle('padat', !aktif || window.scrollY > Math.max(10, hero.offsetHeight - 100)); }   // (2 Des) oranye sebelum kartu layanan sampai di bar
         window.addEventListener('scroll', aturBar, { passive: true });
 
         // titik penanda ikut geseran
@@ -23040,11 +23064,172 @@ body.gm-terkunci { overflow: hidden; }
         let app; try { app = getApp(); } catch (e) { return; }
         onSnapshot(doc(getFirestore(app), 'atur_publik', 'beranda_header'), (s) => {
             const d = s.exists() ? s.data() : {};
-            const bersih = { aktif: d.aktif === true, gambar: Array.isArray(d.gambar) ? d.gambar.filter(urlOk).slice(0, MAKS) : [] };
+            const bersih = { aktif: d.aktif === true, gambar: Array.isArray(d.gambar) ? d.gambar.slice(0, 10) : [], atur: Array.isArray(d.atur) ? d.atur.slice(0, 10).map(aturSah) : [] };
             try { localStorage.setItem(KUNCI, JSON.stringify(bersih)); } catch (e) {}
             pasang(bersih);
         }, (e) => { console.warn('[Header gambar]', e && e.code); });
     })();
+</script>
+
+<!-- (2 Des 2026) BERANDA PILIHAN D: banner geser menyatu ke bawah + kartu layanan melayang + warung buka sekarang -->
+<style id="gaya-2des">
+    /* banner: bawahnya memudar ke krem, gambar per slide (penuh / utuh) */
+    .bhh::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 64px; z-index: 1; pointer-events: none; background: linear-gradient(rgba(255, 231, 210, 0), #FFE7D2); }
+    .bhh-sl { flex: 0 0 100%; width: 100%; height: 100%; position: relative; overflow: hidden; scroll-snap-align: center; }
+    .bhh-sl img { position: relative; width: 100%; height: 100%; object-fit: cover; display: block; }
+    .bhh-sl.utuh img { object-fit: contain; }
+    .bhh-kabur { position: absolute; inset: -24px; background-size: cover; background-position: center; filter: blur(18px) brightness(.92); }
+    .bhh-dots { left: 18px; right: auto !important; bottom: 54px !important; }
+    /* lembar: 44 px pertama bening (kartu menumpang banner), lalu krem lembut ke putih */
+    #page-home.bhh-aktif .bhs-lembar { margin-top: -44px; display: flex; flex-direction: column; background: linear-gradient(180deg, rgba(255, 231, 210, 0) 0, rgba(255, 231, 210, 0) 44px, #FFE7D2 44px, #FFF6EE 320px, #FFFFFF 600px); }
+    /* kartu melayang = sapaan (atas) + layanan (bawah) */
+    #page-home.bhh-aktif .bhs-lembar > .bh-head { order: -3; position: relative !important; top: auto !important; z-index: 2; margin: 0 14px !important; padding: 16px 16px 2px !important; border-radius: 26px 26px 0 0 !important; background: #fff !important; box-shadow: 0 -6px 18px rgba(196, 71, 0, .07) !important; }
+    #page-home.bhh-aktif .bh-salam, #page-home.bhh-aktif .bh-sub { display: none !important; }
+    #page-home.bhh-aktif .bh-nama { font-size: 19px !important; }
+    #page-home.bhh-aktif .bh-sapa { padding-right: 150px; }
+    #page-home.bhh-aktif #akses-cepat-layanan-lainnya { order: -2; position: relative; z-index: 1; margin: 0 14px; padding: 2px 6px 8px !important; background: #fff; border-radius: 0 0 26px 26px; box-shadow: 0 16px 26px -12px rgba(196, 71, 0, .24); }
+    #page-home.bhh-aktif #akses-cepat-layanan-lainnya > .bh-judul { display: none !important; }
+    #page-home.bhh-aktif #akses-cepat-layanan-lainnya .bh-grid { margin-top: 6px !important; }
+    #page-home.bhh-aktif .bh-grid .bh-s.bhl-ke8 { display: none !important; }
+    .bhd-lainnya { display: none; }
+    #page-home.bhh-aktif .bhd-lainnya { display: flex; flex-direction: column; align-items: center; gap: 6px; border: 0; background: transparent; font: inherit; padding: 8px 2px 6px; cursor: pointer; border-radius: 16px; }
+    .bhd-lainnya .ik { width: 64px; height: 64px; margin: 3px 0; border-radius: 22px; background: #F2ECE5; color: #6B6258; display: grid; place-items: center; font-size: 30px; }
+    .bhd-lainnya .nm { font-size: 13px; font-weight: 800; color: #3B2F26; }
+    .bhd-lainnya:active { background: #FFF1E5; }
+    .bhd-lainnya:focus-visible { outline: 2px solid #FF6600; outline-offset: 2px; }
+    /* kartu di bawahnya tidak lagi menumpang ke atas */
+    #page-home.bhh-aktif .ktv-ulas-ajak, #page-home.bhh-aktif .ktv-beranda { margin: 14px 14px 0 !important; }
+    /* deretan warung buka sekarang */
+    .bhw { padding: 22px 0 0; }
+    .bhw[hidden] { display: none; }
+    .bhw-kepala { display: flex; justify-content: space-between; align-items: baseline; padding: 0 16px 10px; }
+    .bhw-kepala h2 { margin: 0; font-size: 18px; font-weight: 800; color: #1F1611; }
+    .bhw-kepala button { border: 0; background: none; font: inherit; font-size: 13.5px; font-weight: 800; color: #C2410C; padding: 6px 0 6px 10px; min-height: 40px; cursor: pointer; }
+    .bhw-rel { display: flex; gap: 12px; overflow-x: auto; padding: 0 16px 4px; scroll-padding: 0 16px; scroll-snap-type: x mandatory; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .bhw-rel::-webkit-scrollbar { display: none; }
+    .bhw-k { flex: 0 0 150px; scroll-snap-align: start; border: 0; background: transparent; padding: 0; font: inherit; text-align: left; color: #1F1611; cursor: pointer; }
+    .bhw-foto { width: 150px; height: 104px; border-radius: 18px; background: #F7DCC4; display: grid; place-items: center; overflow: hidden; color: #B8794F; font-size: 30px; }
+    .bhw-foto img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .bhw-nm { display: block; font-size: 14px; font-weight: 800; margin-top: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bhw-st { display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; color: #166534; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .bhw-st::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #16A34A; flex: none; }
+    .bhw-k:focus-visible { outline: 2px solid #FF6600; outline-offset: 3px; border-radius: 18px; }
+</style>
+<script>
+(function berandaD() {
+    const $ = (id) => document.getElementById(id);
+    const home = $('page-home'); if (!home) return;
+    const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
+
+    /* ---- tombol "Lainnya" sebagai ikon ke-8 di kartu layanan (hanya tampil saat banner aktif) ---- */
+    const sek = $('akses-cepat-layanan-lainnya'), grid = sek && sek.querySelector('.bh-grid');
+    const lihat = sek && sek.querySelector('.bhl-lihat');
+    if (grid && lihat) {
+        const item = Array.from(grid.children).filter((x) => x.classList.contains('bh-s'));
+        if (item[7]) item[7].classList.add('bhl-ke8');
+        const b = el('button', 'bhd-lainnya'); b.type = 'button'; b.setAttribute('aria-haspopup', 'dialog');
+        const ik = el('span', 'ik'); ik.setAttribute('aria-hidden', 'true'); ik.appendChild(el('i', 'ph-bold ph-squares-four'));
+        b.append(ik, el('span', 'nm', 'Lainnya'));
+        b.addEventListener('click', () => lihat.click());
+        grid.appendChild(b);
+    }
+
+    /* ---- deretan "Warung buka sekarang" (data dari daftar warung yang sudah dimuat aplikasi) ---- */
+    const chat = $('pc-slot-beranda');
+    const sw = el('div', 'bhw'); sw.id = 'bhd-warung'; sw.hidden = true;
+    const kep = el('div', 'bhw-kepala'); const h2 = el('h2', '', 'Warung buka sekarang');
+    const semua = el('button', '', 'Lihat semua ›'); semua.type = 'button';
+    semua.addEventListener('click', () => { if (typeof window.openPage === 'function') window.openPage('food'); });
+    kep.append(h2, semua);
+    const rel = el('div', 'bhw-rel'); rel.setAttribute('role', 'list');
+    sw.append(kep, rel);
+    if (chat && chat.parentNode) chat.parentNode.insertBefore(sw, chat);
+    else if (home.querySelector('.bhs-lembar')) home.querySelector('.bhs-lembar').appendChild(sw);
+    const fotoOk = (u) => typeof u === 'string' && u.length <= 800 && /^https:\/\/[^\s"'<>\\]+$/i.test(u);
+    let sidik = '';
+    function gambar() {
+        const d = typeof window.__pgWarungBeranda === 'function' ? window.__pgWarungBeranda() : [];
+        const s = d.map((w) => w.id + '|' + w.nama + '|' + w.foto + '|' + w.area).join('#');
+        if (s === sidik) return; sidik = s;
+        rel.textContent = '';
+        sw.hidden = !d.length;
+        d.forEach((w) => {
+            const k = el('button', 'bhw-k'); k.type = 'button'; k.setAttribute('role', 'listitem');
+            k.setAttribute('aria-label', 'Buka ' + w.nama);
+            const f = el('span', 'bhw-foto');
+            if (fotoOk(w.foto)) {
+                const im = el('img'); im.alt = ''; im.loading = 'lazy'; im.decoding = 'async'; im.referrerPolicy = 'no-referrer';
+                im.addEventListener('error', () => { im.remove(); f.appendChild(el('i', 'ph-fill ph-storefront')); });
+                im.src = w.foto; f.appendChild(im);
+            } else { const i = el('i', 'ph-fill ph-storefront'); i.setAttribute('aria-hidden', 'true'); f.appendChild(i); }
+            k.append(f, el('span', 'bhw-nm', w.nama), el('span', 'bhw-st', w.area ? 'Buka · ' + w.area : 'Buka sekarang'));
+            k.addEventListener('click', () => { if (typeof window.openVendorPage === 'function') window.openVendorPage(w.id); });
+            rel.appendChild(k);
+        });
+    }
+    setInterval(() => { if (!document.hidden) gambar(); }, 2000);
+    setTimeout(gambar, 800);
+})();
+</script>
+
+<!-- (2 Des 2026, b) HEADER DIAM + DITUTUP LEMBAR DI HALAMAN FOOD, dan efek BLUR header saat tertimpa (Beranda & Food) -->
+<style id="gaya-2des-b">
+    /* Food: header peach diam di atas, isi halaman naik menutupinya */
+    #page-food > .fdh { position: -webkit-sticky; position: sticky; top: 0; z-index: 0; padding-bottom: 26px; }
+    .fds-lembar { position: relative; z-index: 1; margin-top: -24px; background: var(--bg, #FAF5EF); border-radius: 24px 24px 0 0; box-shadow: 0 -8px 18px rgba(40, 20, 0, .08); }
+    #page-food .fds-lembar > #food-sticky-search-wrapper { border-radius: 24px 24px 0 0; }
+    /* lapisan blur: makin tertutup, makin buram */
+    .pg-kabut { position: absolute; inset: 0; z-index: 3; pointer-events: none; opacity: 0; background: rgba(255, 255, 255, .10); -webkit-backdrop-filter: blur(9px) saturate(1.15); backdrop-filter: blur(9px) saturate(1.15); will-change: opacity; }
+    @supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) { .pg-kabut { background: rgba(255, 244, 234, .55); } }
+    @media (prefers-reduced-motion: reduce) { .pg-kabut { display: none; } }
+</style>
+<script>
+(function headerDiamBlur() {
+    const $ = (id) => document.getElementById(id);
+    /* ---- Food: bungkus semua isi setelah header jadi satu lembar (elemen yang sama dipindah, id & pendengar tetap) ---- */
+    const food = $('page-food'), fdh = food && food.querySelector(':scope > .fdh');
+    if (fdh && !food.querySelector(':scope > .fds-lembar')) {
+        const lembar = document.createElement('div'); lembar.className = 'fds-lembar';
+        const isi = []; let n = fdh.nextElementSibling;
+        while (n) { isi.push(n); n = n.nextElementSibling; }
+        fdh.after(lembar);
+        isi.forEach((x) => lembar.appendChild(x));
+    }
+    /* ---- lapisan blur di header Beranda (banner / oranye) dan Food ---- */
+    const kabut = (host) => {
+        if (!host) return null;
+        let k = host.querySelector(':scope > .pg-kabut');
+        if (!k) { k = document.createElement('div'); k.className = 'pg-kabut'; k.setAttribute('aria-hidden', 'true'); host.appendChild(k); }
+        return k;
+    };
+    const home = $('page-home');
+    const target = () => {
+        const daftar = [];
+        if (home && home.offsetParent !== null) {
+            const bhh = home.querySelector('.bhh');
+            if (home.classList.contains('bhh-aktif') && bhh && !bhh.hidden) daftar.push(bhh);
+            else { const h = home.querySelector(':scope > .bh-head'); if (h) daftar.push(h); }
+        }
+        if (food && food.offsetParent !== null && fdh) daftar.push(fdh);
+        return daftar;
+    };
+    let jalan = false;
+    function atur() {
+        jalan = false;
+        const y = window.scrollY || 0;
+        target().forEach((h) => {
+            const k = kabut(h); if (!k) return;
+            const tinggi = Math.max(120, h.offsetHeight || 0);
+            const r = Math.max(0, Math.min(1, y / (tinggi * 0.75)));
+            k.style.opacity = r ? String(Math.round(r * 100) / 100) : '0';
+        });
+    }
+    const minta = () => { if (!jalan) { jalan = true; requestAnimationFrame(atur); } };
+    window.addEventListener('scroll', minta, { passive: true });
+    window.addEventListener('resize', minta);
+    setInterval(minta, 1500);   // jaga-jaga saat pindah halaman / header berganti
+    minta();
+})();
 </script>
 
 </body>
