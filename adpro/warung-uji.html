@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>ACC Warung Uji - ProjekGo</title>
+<!-- (8 Des 2026) Halaman khusus admin: ACC massal pendaftar penguji Play Store sebagai WARUNG UJI.
+     File terpisah: ADPRO & Admin Dispatch tidak diubah. Rules Firestore tidak diubah
+     (membuat warung/menu & mengubah pengajuan memang hanya boleh admin). -->
+<style>
+  :root { --oranye:#FF6600; --teks:#1C1C1E; --teks2:#6B6258; --garis:#E2D8CC; --hijau:#10b981; --merah:#C62828; --muda:#FFF4EC; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:#F7F4F0; color:var(--teks); font-size:15px; }
+  .wadah { max-width: 760px; margin: 0 auto; padding: 16px; }
+  .kartu { background:#fff; border:1.5px solid var(--garis); border-radius:16px; padding:16px; margin-bottom:14px; }
+  h1 { font-size:20px; margin:0; }
+  h2 { font-size:16px; margin:0 0 6px; }
+  .kecil { font-size:12.5px; color:var(--teks2); line-height:1.45; }
+  input[type=text], input[type=email], input[type=password], input[type=datetime-local] {
+    width:100%; border:1.5px solid var(--garis); border-radius:10px; padding:10px 12px; font-size:14px; background:#fff; color:var(--teks); }
+  label.judul { display:block; font-size:12.5px; color:var(--teks2); margin:10px 0 4px; }
+  button { font-size:14px; border-radius:10px; padding:10px 14px; cursor:pointer; font-weight:600; }
+  .b-utama { background:var(--hijau); color:#fff; border:none; }
+  .b-utama:disabled { opacity:.5; cursor:not-allowed; }
+  .b-biasa { background:#fff; color:var(--teks); border:1.5px solid var(--garis); }
+  .b-bahaya { background:#fff; color:var(--merah); border:1.5px solid #F2C6C6; }
+  .baris { display:flex; gap:10px; align-items:flex-start; border:1.5px solid var(--garis); border-radius:12px; padding:10px 12px; margin-top:8px; cursor:pointer; }
+  .baris.on { border-color:var(--oranye); background:var(--muda); }
+  .baris input { width:20px; height:20px; margin-top:2px; flex:none; }
+  .label { font-size:11px; padding:2px 8px; border-radius:99px; white-space:nowrap; }
+  .l-kuning { background:#FEF3C7; color:#92400E; }
+  .l-hijau { background:#E8F5E9; color:#1E7A34; }
+  .grid2 { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:10px; }
+  @media (max-width:520px){ .grid2 { grid-template-columns:1fr; } }
+  .aksi { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
+  .aksi .b-utama { flex:1; }
+  .peringatan { border:1.5px solid #F2C6C6; background:#FDECEC; color:#8E1B1B; border-radius:12px; padding:12px; margin-top:12px; }
+  .berhasil { border:1.5px solid #BBE5C6; background:#EAF7EE; color:#1E7A34; border-radius:12px; padding:12px; margin-top:12px; white-space:pre-wrap; }
+  .tersembunyi { display:none !important; }
+  .daftar-nama { font-size:13px; margin:6px 0; max-height:220px; overflow:auto; }
+</style>
+</head>
+<body>
+<div class="wadah">
+
+  <!-- ===== LOGIN ADMIN ===== -->
+  <div id="kotak-login" class="kartu tersembunyi">
+    <h1>ACC Warung Uji</h1>
+    <p class="kecil">Masuk dengan akun admin (email dan kata sandi yang sama dengan ADPRO).</p>
+    <label class="judul" for="lg-email">Email admin</label>
+    <input type="email" id="lg-email" autocomplete="username">
+    <label class="judul" for="lg-sandi">Kata sandi</label>
+    <input type="password" id="lg-sandi" autocomplete="current-password">
+    <div class="aksi"><button type="button" class="b-utama" id="lg-tombol">Masuk</button></div>
+    <p id="lg-galat" class="kecil" style="color:var(--merah);"></p>
+  </div>
+
+  <div id="memuat" class="kartu"><p class="kecil">Memuat…</p></div>
+
+  <!-- ===== HALAMAN UTAMA ===== -->
+  <div id="halaman" class="tersembunyi">
+    <div class="kartu">
+      <div style="display:flex; justify-content:space-between; gap:8px; align-items:flex-start; flex-wrap:wrap;">
+        <div>
+          <h1>ACC Warung Uji</h1>
+          <p class="kecil" style="margin:4px 0 0;">Khusus penguji Play Store. Warung yang di-ACC di sini otomatis <b>tersembunyi dari pelanggan</b>.</p>
+        </div>
+        <div style="text-align:right;">
+          <span class="label l-kuning" id="jml-tunggu">0 pengajuan menunggu</span>
+          <p class="kecil" style="margin:6px 0 0;"><span id="admin-email"></span> · <a href="#" id="keluar">Keluar</a></p>
+        </div>
+      </div>
+
+      <div class="grid2" style="margin-top:6px;">
+        <div>
+          <label class="judul" for="cari">Cari nama warung / pemilik / Gmail</label>
+          <input type="text" id="cari" value="TES" placeholder="mis. TES">
+        </div>
+        <div>
+          <label class="judul" for="setelah">Hanya yang mendaftar setelah (boleh dikosongkan)</label>
+          <input type="datetime-local" id="setelah">
+        </div>
+      </div>
+
+      <label class="judul" for="foto">Foto menu uji (opsional, JPG/PNG maks 2 MB, dipakai untuk semua warung uji)</label>
+      <input type="file" id="foto" accept="image/jpeg,image/png">
+
+      <div id="daftar"></div>
+
+      <div class="aksi">
+        <button type="button" class="b-biasa" id="centang-tampil">Centang semua yang tampil</button>
+        <button type="button" class="b-biasa" id="kosongkan">Kosongkan pilihan</button>
+        <button type="button" class="b-utama" id="tombol-acc" disabled>ACC sebagai warung uji (0 terpilih)</button>
+      </div>
+
+      <div id="konfirmasi" class="peringatan tersembunyi">
+        <b>Yakin ACC <span id="konf-jml">0</span> pendaftar ini sebagai warung uji?</b>
+        <div class="daftar-nama" id="konf-daftar"></div>
+        <p class="kecil" style="color:#8E1B1B; margin:4px 0 0;">Setiap warung: langsung di-ACC, tersembunyi dari pelanggan (uji), dan diberi 1 menu "Menu uji — tidak dijual" Rp1.000.</p>
+        <div class="aksi">
+          <button type="button" class="b-biasa" id="konf-batal">Batal</button>
+          <button type="button" class="b-utama" id="konf-ya">Ya, ACC</button>
+        </div>
+      </div>
+      <div id="hasil" class="berhasil tersembunyi"></div>
+    </div>
+
+    <div class="kartu">
+      <h2>Warung uji aktif: <span id="jml-uji">0</span></h2>
+      <div id="daftar-uji" class="kecil"></div>
+      <p class="kecil">Setelah aplikasi lolos ke produksi, hapus semua warung uji sekaligus. Hanya warung bertanda <b>uji</b> yang dihapus; warung asli tidak tersentuh.</p>
+      <div class="aksi"><button type="button" class="b-bahaya" id="hapus-buka">Hapus semua warung uji…</button></div>
+      <div id="hapus-kotak" class="peringatan tersembunyi">
+        <b>Menghapus <span id="hapus-jml">0</span> warung uji beserta menunya.</b>
+        <p class="kecil" style="color:#8E1B1B;">Ketik <b>HAPUS</b> lalu tekan tombol merah. Tidak bisa dibatalkan.</p>
+        <input type="text" id="hapus-ketik" placeholder="HAPUS" autocomplete="off">
+        <div class="aksi">
+          <button type="button" class="b-biasa" id="hapus-batal">Batal</button>
+          <button type="button" class="b-bahaya" id="hapus-ya" style="flex:1;">Hapus sekarang</button>
+        </div>
+      </div>
+      <div id="hapus-hasil" class="berhasil tersembunyi"></div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+  import { getFirestore, collection, getDocs, query, where, doc, writeBatch } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+  import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-storage.js";
+  import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+  // Konfigurasi sama dengan ADPRO (proyek onbid). Kunci web ini memang publik; keamanan dijaga rules + login admin.
+  const firebaseConfig = {
+    apiKey: "AIzaSyBCp2PBN1ASET6QjuQ3PWdC1gysQv0z_OY",
+    authDomain: "onbid-2f87a.firebaseapp.com",
+    projectId: "onbid-2f87a",
+    storageBucket: "onbid-2f87a.firebasestorage.app",
+    messagingSenderId: "223888282484",
+    appId: "1:223888282484:web:2fc05ed67ca1fab39e1221"
+  };
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const storage = getStorage(app);
+  const auth = getAuth(app);
+
+  const $ = (id) => document.getElementById(id);
+  const tampil = (el, ya) => el.classList.toggle('tersembunyi', !ya);
+  const EMAIL_ADMIN = ['projekbisa01@gmail.com', 'admin@projekgo.id'];
+  const NAMA_MENU_UJI = 'Menu uji — tidak dijual';
+
+  let pengajuan = [];      // pengajuan yang masih menunggu
+  let pilihan = new Set(); // id pengajuan yang dicentang
+  let warungUji = [];      // vendors dengan uji == true
+  let sedangProses = false;
+
+  // ---------- util ----------
+  const waktuDaftar = (p) => { const t = Date.parse(p.tanggal_pengajuan || p.created_at || ''); return Number.isFinite(t) ? t : 0; };
+  const fmtTgl = (ms) => ms ? new Date(ms).toLocaleString('id-ID', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) : '-';
+  const potong = (s, n) => String(s == null ? '' : s).slice(0, n);
+  const el = (tag, cls, teks) => { const e = document.createElement(tag); if (cls) e.className = cls; if (teks != null) e.textContent = teks; return e; };
+  const gmailSah = (g) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(g) && !EMAIL_ADMIN.includes(g);
+
+  // ---------- login ----------
+  $('lg-tombol').onclick = async () => {
+    $('lg-galat').textContent = '';
+    const email = $('lg-email').value.trim(), sandi = $('lg-sandi').value;
+    if (!email || !sandi) { $('lg-galat').textContent = 'Isi email dan kata sandi.'; return; }
+    $('lg-tombol').disabled = true; $('lg-tombol').textContent = 'Memeriksa…';
+    try { await signInWithEmailAndPassword(auth, email, sandi); }
+    catch (e) { $('lg-galat').textContent = 'Gagal masuk: email atau kata sandi salah.'; }
+    $('lg-tombol').disabled = false; $('lg-tombol').textContent = 'Masuk';
+  };
+  $('keluar').onclick = async (e) => { e.preventDefault(); await signOut(auth); };
+
+  onAuthStateChanged(auth, async (user) => {
+    tampil($('memuat'), false);
+    if (!user) { tampil($('kotak-login'), true); tampil($('halaman'), false); return; }
+    // Sama seperti ADPRO: harus login email + kata sandi dan terdaftar di koleksi admins
+    try {
+      const pakaiSandi = user.providerData.some(p => p.providerId === 'password');
+      const cek = await getDocs(query(collection(db, 'admins'), where('email', '==', user.email)));
+      if (!pakaiSandi || cek.empty) throw new Error('bukan admin');
+    } catch (e) {
+      await signOut(auth);
+      tampil($('kotak-login'), true);
+      $('lg-galat').textContent = 'Akses ditolak: akun ini bukan admin.';
+      return;
+    }
+    $('admin-email').textContent = user.email;
+    tampil($('kotak-login'), false); tampil($('halaman'), true);
+    await muatSemua();
+  });
+
+  async function muatSemua() {
+    try {
+      const sp = await getDocs(collection(db, 'pengajuan_mitra'));
+      pengajuan = [];
+      sp.forEach(d => {
+        const p = { id: d.id, ...d.data() };
+        const tipe = String(p.tipe_pengajuan || 'Baru').toLowerCase();
+        // Hanya pendaftar BARU yang masih menunggu (pengajuan cabang tetap lewat ADPRO)
+        if (p.status !== 'terdaftar' && tipe !== 'cabang' && tipe !== 'cabang baru') pengajuan.push(p);
+      });
+      pengajuan.sort((a, b) => waktuDaftar(b) - waktuDaftar(a));
+      for (const id of [...pilihan]) if (!pengajuan.some(p => p.id === id)) pilihan.delete(id);
+
+      const sv = await getDocs(query(collection(db, 'vendors'), where('uji', '==', true)));
+      warungUji = [];
+      sv.forEach(d => warungUji.push({ id: d.id, ...d.data() }));
+    } catch (e) {
+      alert('Gagal memuat data: ' + e.message);
+    }
+    gambarDaftar(); gambarUji();
+  }
+
+  // ---------- daftar pendaftar ----------
+  function yangTampil() {
+    const q = $('cari').value.trim().toLowerCase();
+    const setelah = $('setelah').value ? Date.parse($('setelah').value) : 0;
+    return pengajuan.filter(p => {
+      const teks = `${p.nama_warung || ''} ${p.nama_pemilik || ''} ${p.email || ''}`.toLowerCase();
+      if (q && !teks.includes(q)) return false;
+      if (setelah && waktuDaftar(p) < setelah) return false;
+      return true;
+    });
+  }
+
+  function gambarDaftar() {
+    $('jml-tunggu').textContent = pengajuan.length + ' pengajuan menunggu';
+    const wadah = $('daftar'); wadah.textContent = '';
+    const list = yangTampil();
+    if (!list.length) wadah.appendChild(el('p', 'kecil', 'Tidak ada pendaftar yang cocok dengan saringan.'));
+    list.forEach(p => {
+      const nama = potong(p.nama_warung || 'Tanpa nama', 100);
+      const baris = el('label', 'baris' + (pilihan.has(p.id) ? ' on' : ''));
+      const cb = el('input'); cb.type = 'checkbox'; cb.checked = pilihan.has(p.id);
+      cb.onchange = () => { cb.checked ? pilihan.add(p.id) : pilihan.delete(p.id); gambarDaftar(); };
+      const isi = el('span'); isi.style.flex = '1';
+      isi.appendChild(el('b', null, nama));
+      isi.appendChild(el('div', 'kecil', `${potong(p.nama_pemilik || '-', 100)} · ${potong(p.email || '(tanpa Gmail)', 120)}`));
+      isi.appendChild(el('div', 'kecil', `Mendaftar ${fmtTgl(waktuDaftar(p))} · WA ${potong(p.no_wa || '-', 20)}`));
+      baris.append(cb, isi);
+      if (!/^tes\b/i.test(nama.trim())) baris.appendChild(el('span', 'label l-kuning', 'bukan TES'));
+      if (!gmailSah(String(p.email || '').trim().toLowerCase())) baris.appendChild(el('span', 'label l-kuning', 'Gmail tidak sah'));
+      wadah.appendChild(baris);
+    });
+    const n = pilihan.size;
+    $('tombol-acc').textContent = `ACC sebagai warung uji (${n} terpilih)`;
+    $('tombol-acc').disabled = n === 0 || sedangProses;
+  }
+
+  $('cari').oninput = gambarDaftar;
+  $('setelah').onchange = gambarDaftar;
+  $('centang-tampil').onclick = () => { yangTampil().forEach(p => pilihan.add(p.id)); gambarDaftar(); };
+  $('kosongkan').onclick = () => { pilihan.clear(); gambarDaftar(); };
+
+  // ---------- ACC ----------
+  $('tombol-acc').onclick = () => {
+    const dipilih = pengajuan.filter(p => pilihan.has(p.id));
+    if (!dipilih.length) return;
+    $('konf-jml').textContent = dipilih.length;
+    const box = $('konf-daftar'); box.textContent = '';
+    dipilih.forEach(p => box.appendChild(el('div', null, `• ${potong(p.nama_warung || 'Tanpa nama', 100)} (${potong(p.email || 'tanpa Gmail', 120)})`)));
+    tampil($('konfirmasi'), true); tampil($('hasil'), false);
+  };
+  $('konf-batal').onclick = () => tampil($('konfirmasi'), false);
+
+  async function unggahFotoSekali(vidPertama) {
+    const f = $('foto').files[0];
+    if (!f) return null;
+    if (!['image/jpeg', 'image/png'].includes(f.type) || f.size > 2 * 1024 * 1024) {
+      alert('Foto harus JPG/PNG maksimal 2 MB. Menu uji dibuat tanpa foto.'); return null;
+    }
+    try {
+      const r = ref(storage, `vendors/${vidPertama}/menu/uji_${Date.now()}.${f.type === 'image/png' ? 'png' : 'jpg'}`);
+      await uploadBytes(r, f, { contentType: f.type });
+      return await getDownloadURL(r);
+    } catch (e) {
+      alert('Foto gagal diunggah (' + e.message + '). Menu uji dibuat tanpa foto.');
+      return null;
+    }
+  }
+
+  $('konf-ya').onclick = async () => {
+    if (sedangProses) return;
+    sedangProses = true; tampil($('konfirmasi'), false);
+    $('tombol-acc').disabled = true; $('tombol-acc').textContent = 'Memproses…';
+    const dipilih = pengajuan.filter(p => pilihan.has(p.id));
+    const berhasil = [], gagal = [];
+    let fotoUrl = null, sudahCobaFoto = false;
+
+    for (const p of dipilih) {
+      const nama = potong(p.nama_warung || 'Tanpa Nama', 100);
+      try {
+        const gmail = String(p.email || '').trim().toLowerCase();
+        if (!gmailSah(gmail)) throw new Error('Gmail pemilik kosong / tidak sah / email admin');
+        const vRef = doc(collection(db, 'vendors'));
+        if (!sudahCobaFoto) { sudahCobaFoto = true; fotoUrl = await unggahFotoSekali(vRef.id); }
+        const kini = new Date().toISOString();
+        const b = writeBatch(db);
+        // Sama persis dengan ACC Pendaftaran di ADPRO, ditambah penanda uji
+        b.set(vRef, {
+          id: vRef.id,
+          email: gmail,
+          nama_warung: nama,
+          kategori_utama: [],
+          alamat_warung: potong(p.alamat || '-', 300),
+          status: 'BUKA',
+          is_andalan: false,
+          role: 'vendor',
+          nama_pemilik: potong(p.nama_pemilik || '', 100),
+          no_wa: potong(p.no_wa || '', 20),
+          is_approved: true,
+          created_at: kini,
+          uji: true
+        });
+        const mRef = doc(collection(db, 'products'));
+        const menu = {
+          id: mRef.id, vendor_id: vRef.id, vendor_name: nama, nama_menu: NAMA_MENU_UJI,
+          category: 'Lainnya', harga: 1000, is_promo: false, is_flash_sale: false,
+          is_available: true, created_at: kini
+        };
+        if (fotoUrl) menu.foto_url = fotoUrl;
+        b.set(mRef, menu);
+        b.update(doc(db, 'pengajuan_mitra', p.id), { status: 'terdaftar', vendor_id: vRef.id });
+        await b.commit();   // ketiganya tersimpan bersamaan, atau tidak sama sekali
+        berhasil.push(`${nama} (${gmail})`);
+        pilihan.delete(p.id);
+      } catch (e) {
+        gagal.push(`${nama}: ${e.message}`);
+      }
+    }
+
+    sedangProses = false;
+    let pesan = `${berhasil.length} warung uji berhasil dibuat. Penguji cukup "Masuk dengan Google" di aplikasi Seller Projekgo.`;
+    if (berhasil.length) pesan += '\n\n' + berhasil.map(s => '✓ ' + s).join('\n');
+    if (gagal.length) pesan += `\n\n${gagal.length} gagal:\n` + gagal.map(s => '✗ ' + s).join('\n');
+    $('hasil').textContent = pesan; tampil($('hasil'), true);
+    await muatSemua();
+  };
+
+  // ---------- daftar & hapus warung uji ----------
+  function gambarUji() {
+    $('jml-uji').textContent = warungUji.length;
+    const w = $('daftar-uji'); w.textContent = '';
+    warungUji.slice(0, 50).forEach(v => w.appendChild(el('div', null, `• ${potong(v.nama_warung || v.id, 100)} — ${potong(v.email || '', 120)}`)));
+    if (warungUji.length > 50) w.appendChild(el('div', null, `… dan ${warungUji.length - 50} lainnya`));
+    $('hapus-buka').disabled = warungUji.length === 0;
+  }
+
+  $('hapus-buka').onclick = () => {
+    $('hapus-jml').textContent = warungUji.length; $('hapus-ketik').value = '';
+    tampil($('hapus-kotak'), true); tampil($('hapus-hasil'), false);
+  };
+  $('hapus-batal').onclick = () => tampil($('hapus-kotak'), false);
+
+  async function hapusDocs(refs) {
+    for (let i = 0; i < refs.length; i += 400) {
+      const b = writeBatch(db);
+      refs.slice(i, i + 400).forEach(r => b.delete(r));
+      await b.commit();
+    }
+  }
+
+  $('hapus-ya').onclick = async () => {
+    if ($('hapus-ketik').value.trim() !== 'HAPUS') { alert('Ketik HAPUS (huruf besar) untuk melanjutkan.'); return; }
+    if (sedangProses) return;
+    sedangProses = true; $('hapus-ya').disabled = true; $('hapus-ya').textContent = 'Menghapus…';
+    let ok = 0; const gagal = [];
+    // Ambil ulang dari server: hanya dokumen yang BENAR-BENAR bertanda uji == true
+    const sv = await getDocs(query(collection(db, 'vendors'), where('uji', '==', true)));
+    for (const d of sv.docs) {
+      const vid = d.id, v = d.data();
+      if (v.uji !== true) continue;
+      try {
+        const refs = [];
+        (await getDocs(query(collection(db, 'products'), where('vendor_id', '==', vid)))).forEach(x => refs.push(x.ref));
+        (await getDocs(collection(db, 'vendors', vid, 'private'))).forEach(x => refs.push(x.ref));
+        (await getDocs(query(collection(db, 'antar_akun'), where('vendorId', '==', vid)))).forEach(x => refs.push(x.ref));
+        refs.push(doc(db, 'antar_mitra', 'w_' + vid));
+        refs.push(doc(db, 'pesanan_food_warung', vid));
+        await hapusDocs(refs);
+        await hapusDocs([d.ref]);   // warungnya dihapus paling akhir
+        ok++;
+      } catch (e) { gagal.push(`${potong(v.nama_warung || vid, 100)}: ${e.message}`); }
+    }
+    sedangProses = false; $('hapus-ya').disabled = false; $('hapus-ya').textContent = 'Hapus sekarang';
+    tampil($('hapus-kotak'), false);
+    $('hapus-hasil').textContent = `${ok} warung uji dihapus beserta menunya.` + (gagal.length ? `\n\n${gagal.length} gagal:\n` + gagal.join('\n') : '');
+    tampil($('hapus-hasil'), true);
+    await muatSemua();
+  };
+</script>
+</body>
+</html>
