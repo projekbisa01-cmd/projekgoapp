@@ -12,6 +12,7 @@
     <link id="dynamic-manifest" rel="manifest">
     
     <title>Admin Pusat - Projekgo</title>
+    <!-- Tampilan baru 8 Des 2026: menu di Beranda berkategori, tanpa navbar -->
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/@phosphor-icons/web"></script>
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
@@ -442,6 +443,160 @@
         .pg-tag { display:inline-block; font-size:10.5px; font-weight:800; padding:3px 8px; border-radius:99px; }
         .ap-kembali { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 12px; margin-bottom: 12px; border-radius: 10px; border: 1px solid var(--ap-garis); background: #fff; color: var(--dark); font-family: inherit; font-size: 12.5px; font-weight: 800; cursor: pointer; }
     </style>
+    <style>
+        /* ================= TAMPILAN BARU ADPRO (8 Des 2026) =================
+           Tanpa navbar bawah. Semua menu ada di Beranda, dikelompokkan per kategori.
+           Setiap halaman punya tombol kembali di kiri atas. Semua kelas baru diawali "ax-". */
+        :root { --nav-height: 0px; --ax-oren: #FF6600; --ax-garis: #EEE7DE; --ax-latar: #F6F4F1; }
+        body { background: var(--ax-latar); padding-bottom: 28px; }
+        .bottom-nav { display: none !important; }
+        .btn-add-float { bottom: 22px; }
+        .ap-kembali { display: none !important; }
+        #page-umkm-kelola .uk-tab[hidden], #page-umkm-kelola .uk-back[hidden] { display: none !important; }
+        .main-content { padding: 14px 14px 20px; }
+        .page-content:not(#page-dashboard) > .page-header .page-title { display: none; }
+        .page-content > .page-header { margin-bottom: 12px; }
+        .page-content > .page-header .page-subtitle { margin: 0; font-size: 12.5px; line-height: 1.5; }
+
+        /* Bilah atas */
+        .top-header { padding: 10px 14px; gap: 10px; min-height: 60px; }
+        .ax-back { flex: none; width: 42px; height: 42px; border-radius: 12px; border: 0; background: #FFF1E6; color: #C2410C; font-size: 20px; display: grid; place-items: center; cursor: pointer; }
+        .ax-back[hidden], .ax-judul[hidden], #ax-kanan[hidden], .brand-mobile[hidden] { display: none !important; }
+        .ax-judul { flex: 1; min-width: 0; }
+        .ax-judul b { display: block; font-size: 16.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ax-judul small { display: block; font-size: 12px; color: var(--gray); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .ax-back:focus-visible, .ax-tile:focus-visible, .ax-kartu-tap:focus-visible, .ax-alert:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+        /* Beranda */
+        .ax-hero { background: var(--ax-oren); color: #fff; border-radius: 0 0 22px 22px; margin: -14px -14px 12px; padding: 16px 18px 20px; }
+        .ax-hero small { display: block; font-size: 12px; opacity: .92; font-weight: 600; }
+        .ax-hero b { display: block; font-size: 20px; font-weight: 800; margin: 2px 0; }
+        .ax-alert { width: 100%; display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 10px 12px; border-radius: 14px; border: 1px solid #FCD9A8; background: #FEF3C7; color: #92400E; font-family: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+        .ax-alert[hidden] { display: none; }
+        .ax-alert > i { font-size: 20px; flex: none; }
+        .ax-alert span { flex: 1; min-width: 0; }
+        .ax-alert b { font-weight: 800; }
+        .ax-alert .ax-caret { transition: transform .2s; font-size: 16px; }
+        .ax-alert[aria-expanded="true"] .ax-caret { transform: rotate(180deg); }
+        #ax-cek-panel { margin-top: 8px; }
+        #ax-cek-panel[hidden] { display: none; }
+        .ax-stat { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 12px 0 4px; }
+        .ax-stat button { background: #fff; border: 1px solid var(--ax-garis); border-radius: 14px; padding: 9px 6px; text-align: center; font-family: inherit; cursor: pointer; color: var(--dark); }
+        .ax-stat b { display: block; font-size: 18px; font-weight: 800; }
+        .ax-stat span { font-size: 11.5px; color: var(--gray); font-weight: 700; }
+        .ax-grup { display: flex; align-items: center; gap: 6px; margin: 16px 4px 7px; font-size: 13px; font-weight: 800; color: #6B5E52; }
+        .ax-grup i { font-size: 16px; }
+        .ax-kisi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; background: #fff; border: 1px solid var(--ax-garis); border-radius: 18px; padding: 10px 4px; }
+        .ax-tile { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px 2px; border: 0; background: none; font-family: inherit; color: var(--dark); cursor: pointer; text-decoration: none; border-radius: 12px; min-height: 84px; }
+        .ax-tile:active { background: #FFF6EE; }
+        .ax-ic { width: 48px; height: 48px; border-radius: 15px; display: grid; place-items: center; font-size: 25px; }
+        .ax-tile > b { font-size: 11px; font-weight: 700; line-height: 1.25; text-align: center; }
+        .c-or { background: #FFF1E6; color: #C2410C; } .c-me { background: #FDECEC; color: #B42318; }
+        .c-bi { background: #E6F1FB; color: #185FA5; } .c-ku { background: #FEF3C7; color: #92400E; }
+        .c-hi { background: #E8F5E9; color: #1E7A34; } .c-un { background: #F1EBFB; color: #6D28D9; }
+        .ax-bd { position: absolute; top: 0; right: calc(50% - 32px); min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; background: #E53935; color: #fff; font-size: 11px; font-weight: 800; font-style: normal; line-height: 1; display: grid; place-items: center; box-sizing: border-box; box-shadow: 0 0 0 2px #fff; }
+        .ax-bd[hidden] { display: none; }
+        @media (max-width: 350px) { .ax-kisi { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+        /* Umum: kartu daftar */
+        .ax-list { display: flex; flex-direction: column; gap: 8px; }
+        .ax-kartu { background: #fff; border: 1px solid var(--ax-garis); border-radius: 16px; overflow: hidden; }
+        .ax-kartu-tap { width: 100%; display: flex; align-items: center; gap: 12px; padding: 11px 12px; border: 0; background: #fff; text-align: left; font-family: inherit; color: var(--dark); cursor: pointer; min-height: 70px; }
+        .ax-av { position: relative; flex: none; width: 50px; height: 50px; border-radius: 14px; display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 16px; overflow: hidden; }
+        .ax-av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+        .ax-av.besar { width: 60px; height: 60px; border-radius: 16px; font-size: 19px; }
+        .ax-isi { flex: 1; min-width: 0; }
+        .ax-nama { font-size: 14.5px; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
+        .ax-ket { font-size: 12px; color: var(--gray); font-weight: 600; margin-top: 3px; line-height: 1.4; overflow-wrap: anywhere; }
+        .ax-pills { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+        .ax-pill { display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 99px; line-height: 1.5; }
+        .p-buka { background: #E8F5E9; color: #1E7A34; } .p-tutup { background: #FDECEC; color: #B42318; }
+        .p-andalan { background: #FEF3C7; color: #92400E; } .p-double { background: #B42318; color: #fff; }
+        .p-umkm { background: #F1EBFB; color: #6D28D9; } .p-uji { background: #E0F2FE; color: #075985; }
+        .p-abu { background: #F1EDE7; color: #5B5047; } .p-cabang { background: #E0E7FF; color: #3730A3; }
+        .ax-kanan { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; color: var(--gray); }
+        .ax-caret { font-size: 18px; color: #A89C90; transition: transform .2s; }
+        .ax-kartu.buka .ax-kartu-tap .ax-caret { transform: rotate(180deg); }
+        .ax-merah { min-width: 22px; height: 22px; padding: 0 7px; border-radius: 99px; background: #E53935; color: #fff; font-size: 11.5px; font-weight: 800; display: inline-grid; place-items: center; box-sizing: border-box; }
+        .ax-detail { padding: 0 12px 12px; border-top: 1px dashed #EDE5DA; }
+        .ax-detail[hidden] { display: none; }
+        .ax-baris { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; color: #4A3F35; margin-top: 9px; line-height: 1.45; overflow-wrap: anywhere; }
+        .ax-baris i { font-size: 16px; flex: none; margin-top: 1px; }
+        .ax-akses { background: #FAF7F2; border: 1px solid #F0E8DC; border-radius: 12px; padding: 10px; margin-top: 10px; font-size: 12px; }
+        .ax-aksi { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+        .ax-btn { min-height: 44px; border-radius: 12px; border: 1px solid var(--ax-garis); background: #fff; color: #3A332D; font-family: inherit; font-size: 11.5px; font-weight: 800; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; padding: 4px; text-decoration: none; text-align: center; }
+        .ax-btn i { font-size: 18px; }
+        .ax-btn.baris { flex-direction: row; gap: 6px; font-size: 13px; padding: 0 14px; }
+        .ax-btn.primer { background: var(--primary); border-color: var(--primary); color: #fff; }
+        .ax-btn.hijau { background: #1E7A34; border-color: #1E7A34; color: #fff; }
+        .ax-btn.bahaya { color: #B42318; }
+        .ax-btn.wa { color: #1E7A34; }
+        .ax-btn:disabled { opacity: .55; cursor: default; }
+        .ax-btn.on { background: #FEF3C7; border-color: #FCD34D; color: #92400E; }
+        .ax-banner { width: 100%; display: flex; align-items: center; gap: 10px; padding: 11px 12px; border-radius: 14px; border: 1px solid #F3B8B8; background: #FDECEC; color: #8E1B1B; font-family: inherit; font-size: 12.5px; text-align: left; cursor: pointer; margin-bottom: 10px; line-height: 1.45; }
+        .ax-banner[hidden], .ax-info[hidden] { display: none; }
+        .ax-banner i { font-size: 20px; flex: none; }
+        .ax-info { padding: 10px 12px; border-radius: 12px; background: #EEF5FC; color: #1E4E7C; font-size: 12px; line-height: 1.5; margin-bottom: 10px; font-weight: 600; }
+        .ax-double-ket { background: #FDECEC; color: #8E1B1B; border-radius: 10px; padding: 8px 10px; font-size: 12px; font-weight: 700; margin-top: 10px; line-height: 1.5; }
+        .ax-cari { position: relative; margin-bottom: 10px; }
+        .ax-cari i { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--gray); font-size: 18px; pointer-events: none; }
+        .ax-cari input { padding-left: 42px; min-height: 46px; border-radius: 14px; border: 1px solid var(--ax-garis); }
+        .ax-kosong { text-align: center; color: var(--gray); font-size: 13px; padding: 34px 12px; line-height: 1.6; background: #fff; border: 1px dashed var(--ax-garis); border-radius: 16px; }
+        .ax-tab { display: flex; gap: 4px; background: #EDE7DF; padding: 4px; border-radius: 14px; margin-bottom: 12px; }
+        .ax-tab button { flex: 1; min-height: 40px; border: 0; border-radius: 10px; background: transparent; font-family: inherit; font-size: 12.5px; font-weight: 800; color: #6B5E52; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+        .ax-tab button[aria-pressed="true"] { background: #fff; color: var(--primary); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+        .ax-ringkas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+        .ax-ringkas div { background: #fff; border: 1px solid var(--ax-garis); border-radius: 14px; padding: 9px 6px; text-align: center; }
+        .ax-ringkas b { display: block; font-size: 18px; font-weight: 800; }
+        .ax-ringkas span { font-size: 11px; color: var(--gray); font-weight: 700; }
+        .ax-dhead { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid var(--ax-garis); border-radius: 16px; padding: 12px; margin-bottom: 10px; }
+        .ax-sticky-btn { width: 100%; margin-bottom: 10px; }
+        .ax-progress { height: 8px; background: #EDE7DF; border-radius: 99px; overflow: hidden; margin-top: 8px; }
+        .ax-progress div { height: 100%; background: #1E7A34; border-radius: 99px; }
+        .ax-angka { flex: none; text-align: center; min-width: 48px; }
+        .ax-angka b { display: block; font-size: 18px; font-weight: 800; color: var(--primary); line-height: 1.1; }
+        .ax-angka span { font-size: 10.5px; font-weight: 700; color: var(--gray); }
+        .ax-rank { flex: none; width: 26px; font-size: 12px; font-weight: 800; color: #A89C90; text-align: center; }
+
+        /* Kartu menu (Katalog) */
+        .ax-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        @media (min-width: 640px) { .ax-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+        .ax-menu { background: #fff; border: 1px solid var(--ax-garis); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; }
+        .ax-menu-foto { position: relative; aspect-ratio: 4 / 3; background: #FFF6EE; display: grid; place-items: center; color: #F5B98B; font-size: 30px; border: 0; padding: 0; width: 100%; cursor: pointer; font-family: inherit; }
+        .ax-menu-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+        .ax-menu-foto .ax-label { position: absolute; left: 6px; top: 6px; }
+        .ax-menu-foto .ax-tanpa { position: absolute; left: 0; right: 0; bottom: 8px; font-size: 11px; font-weight: 800; color: #B45309; }
+        .ax-menu.habis .ax-menu-foto img { filter: grayscale(1); opacity: .6; }
+        .ax-menu-isi { padding: 8px 10px 4px; flex: 1; }
+        .ax-menu-nama { font-size: 13px; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
+        .ax-menu-harga { font-size: 12.5px; font-weight: 800; color: #C2410C; margin-top: 2px; }
+        .ax-menu-kat { font-size: 10.5px; color: var(--gray); font-weight: 700; margin-top: 2px; }
+        .ax-menu-aksi { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 4px; padding: 6px 8px 8px; }
+        .ax-menu-aksi button { min-height: 36px; border-radius: 10px; border: 1px solid var(--ax-garis); background: #fff; font-family: inherit; font-size: 11px; font-weight: 800; cursor: pointer; display: grid; place-items: center; color: #4A3F35; }
+        .ax-menu-aksi button i { font-size: 16px; }
+        .ax-menu-aksi .stok-ada { background: #E8F5E9; border-color: #BFE3C4; color: #1E7A34; }
+        .ax-menu-aksi .stok-habis { background: #FDECEC; border-color: #F3B8B8; color: #B42318; }
+        .ax-menu-aksi .eks-on { background: #EDE9FE; border-color: #C4B5FD; color: #6D28D9; }
+
+        /* Ulasan */
+        .ax-ulasan { background: #fff; border: 1px solid var(--ax-garis); border-radius: 16px; padding: 12px; }
+        .ax-ulasan.menunggu { border-color: #FCD34D; background: #FFFBEB; }
+        .ax-ul-atas { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+        .ax-ul-nama { font-weight: 800; font-size: 13.5px; overflow-wrap: anywhere; }
+        .ax-ul-tgl { font-size: 11px; color: var(--gray); font-weight: 600; flex: none; }
+        .ax-bintang { color: #F59E0B; font-size: 14px; letter-spacing: 1px; margin-top: 2px; }
+        .ax-ul-teks { font-size: 13px; line-height: 1.55; color: #3A332D; margin-top: 6px; white-space: pre-wrap; overflow-wrap: anywhere; }
+        .ax-ul-aksi { display: flex; gap: 6px; margin-top: 10px; }
+        .ax-ul-aksi .ax-btn { flex: 1; }
+        .ax-rating { display: inline-flex; align-items: center; gap: 3px; font-size: 12.5px; font-weight: 800; color: #92400E; }
+        #page-reviews .capsule-tabs { background: #EDE7DF; border: 0; padding: 4px; border-radius: 14px; gap: 4px; margin-bottom: 12px; }
+        #page-reviews .capsule-tab { font-size: 12.5px; font-weight: 800; padding: 10px 6px; border-radius: 10px; color: #6B5E52; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+        #page-reviews .capsule-tab.active { background: #fff; color: var(--primary); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+        #page-reviews .review-item { background: #fff; border: 1px solid var(--ax-garis); border-radius: 16px; padding: 12px; margin-bottom: 8px; }
+        #page-reviews .data-card { background: transparent; border: 0 !important; }
+        #page-reviews .data-card .card-header { display: none; }
+        #page-reviews .stat-card { border-radius: 16px; }
+    </style>
 </head>
 <body>
 
@@ -457,17 +612,19 @@
         </div>
     </div>
 
-    <!-- TOP HEADER -->
+    <!-- TOP HEADER (8 Des 2026): di Beranda tampil logo + tombol keluar; di halaman lain tampil tombol kembali + judul -->
     <div class="top-header">
-        <div class="brand-mobile">
+        <button type="button" class="ax-back" id="ax-back" hidden aria-label="Kembali"><i class="ph-bold ph-arrow-left"></i></button>
+        <div class="brand-mobile" id="ax-brand">
             <i class="ph-fill ph-rocket"></i>
             <span>Projekgo</span>
         </div>
-        <div style="display:flex; gap:10px;">
+        <div class="ax-judul" id="ax-judul" hidden><b id="ax-judul-teks"></b><small id="ax-judul-sub"></small></div>
+        <div style="display:flex; gap:10px;" id="ax-kanan">
             <button id="btn-install-pwa" style="display:none; background: #e0f2fe; border: none; width: 40px; height: 40px; border-radius: 10px; align-items: center; justify-content: center; color: #0284c7; cursor: pointer;" title="Install App">
                 <i class="ph-bold ph-download-simple"></i>
             </button>
-            <button class="btn-logout-top" onclick="logout()" title="Keluar">
+            <button class="btn-logout-top" onclick="logout()" title="Keluar" aria-label="Keluar">
                 <i class="ph-bold ph-sign-out"></i>
             </button>
         </div>
@@ -478,84 +635,94 @@
         
         <!-- DASHBOARD PAGE -->
         <div id="page-dashboard" class="page-content active">
-            <div class="page-header">
-                <h1 class="page-title">Ringkasan</h1>
-                <p class="page-subtitle">Performa ekosistem hari ini</p>
+            <!-- BERANDA (8 Des 2026): semua menu di sini, dikelompokkan per kategori. Tanpa navbar. -->
+            <div class="ax-hero">
+                <small>ADPRO · Admin Katalog</small>
+                <b>Halo, Admin</b>
+                <small id="ax-tanggal"></small>
             </div>
 
-            <!-- PERLU DICEK (31 Okt 2026): angka merah = ada yang harus ditangani -->
-            <section class="ap-cek" aria-labelledby="ap-cek-judul">
-                <h2 id="ap-cek-judul" class="ap-grp">Perlu dicek</h2>
+            <button type="button" class="ax-alert" id="ax-alert" aria-expanded="false" aria-controls="ax-cek-panel" hidden>
+                <i class="ph-fill ph-warning"></i>
+                <span><b id="ax-alert-teks">0 hal perlu dicek</b><br>Ketuk untuk melihat rinciannya</span>
+                <i class="ph-bold ph-caret-down ax-caret"></i>
+            </button>
+            <div class="ap-beres" id="ap-cek-beres" hidden><i class="ph-bold ph-check-circle"></i> Semua beres, tidak ada yang perlu dicek.</div>
+
+            <section id="ax-cek-panel" hidden aria-label="Perlu dicek">
                 <div class="ap-kartu" id="ap-cek-isi">
-                    <button type="button" class="ap-baris" data-ap-cek="ulasan"><span class="ap-ik ap-kuning"><i class="ph-bold ph-star"></i></span><span class="ap-tx"><b>Ulasan menunggu disetujui</b><span>Tampil di aplikasi setelah di-ACC</span></span><span class="ap-bd" id="ap-n-ulasan">0</span></button>
+                    <button type="button" class="ap-baris" data-ap-cek="ulasan"><span class="ap-ik ap-kuning"><i class="ph-bold ph-star"></i></span><span class="ap-tx"><b>Ulasan menunggu disetujui</b><span>Tampil di aplikasi setelah disetujui</span></span><span class="ap-bd" id="ap-n-ulasan">0</span></button>
                     <button type="button" class="ap-baris" data-ap-cek="saran"><span class="ap-ik ap-kuning"><i class="ph-bold ph-lightbulb"></i></span><span class="ap-tx"><b>Saran belum dibaca</b><span>Dari aplikasi pelanggan</span></span><span class="ap-bd" id="ap-n-saran">0</span></button>
                     <button type="button" class="ap-baris" data-ap-cek="daftar"><span class="ap-ik ap-biru"><i class="ph-bold ph-user-plus"></i></span><span class="ap-tx"><b>Pendaftaran seller baru</b><span>Menunggu di-ACC</span></span><span class="ap-bd" id="ap-n-daftar">0</span></button>
                     <button type="button" class="ap-baris" data-ap-cek="pindah"><span class="ap-ik ap-biru"><i class="ph-bold ph-arrows-clockwise"></i></span><span class="ap-tx"><b>Seller minta pindah ke Gmail</b><span>Cek lalu setujui</span></span><span class="ap-bd" id="ap-n-pindah">0</span></button>
-                    <button type="button" class="ap-baris" data-ap-cek="kosong"><span class="ap-ik ap-merah"><i class="ph-bold ph-storefront"></i></span><span class="ap-tx"><b>Warung belum ada menu</b><span>Belum bisa dipesan dari katalog</span></span><span class="ap-bd" id="ap-n-kosong">0</span></button>
+                    <button type="button" class="ap-baris" data-apx-cek="double"><span class="ap-ik ap-merah"><i class="ph-bold ph-copy"></i></span><span class="ap-tx"><b>Warung kemungkinan double</b><span>WA, Gmail, atau nama sama dengan warung lain</span></span><span class="ap-bd" id="ax-n-double">0</span></button>
+                    <button type="button" class="ap-baris" data-apx-cek="lengkapi"><span class="ap-ik ap-merah"><i class="ph-bold ph-camera-plus"></i></span><span class="ap-tx"><b>Warung perlu dilengkapi</b><span>Belum ada menu atau foto menu</span></span><span class="ap-bd" id="ax-n-lengkapi">0</span></button>
                 </div>
-                <div class="ap-beres" id="ap-cek-beres" hidden><i class="ph-bold ph-check-circle"></i> Semua beres, tidak ada yang perlu dicek.</div>
             </section>
 
-            <div class="stats-grid">
-                <div class="stat-card">
-                    <div class="stat-icon" style="background:#fff7ed; color:#ea580c;"><i class="ph-fill ph-storefront"></i></div>
-                    <div class="stat-info"><div>Mitra</div><span id="count-vendors">0</span></div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon" style="background:#eff6ff; color:#2563eb;"><i class="ph-fill ph-bowl-food"></i></div>
-                    <div class="stat-info"><div>Menu</div><span id="count-products">0</span></div>
-                </div>
-                <div class="stat-card">
-                    <div class="stat-icon" style="background:#fffbeb; color:#d97706;"><i class="ph-fill ph-star"></i></div>
-                    <div class="stat-info"><div>Avg Rating</div><span id="global-rating">4.8</span></div>
-                </div>
+            <div class="ax-stat">
+                <button type="button" data-ax-buka="vendors"><b id="count-vendors">0</b><span>Mitra</span></button>
+                <button type="button" data-ax-buka="products"><b id="count-products">0</b><span>Menu</span></button>
+                <button type="button" data-ax-buka="reviews"><b id="global-rating">-</b><span>Rating</span></button>
             </div>
-            <div class="data-card">
-                <div class="card-header">Mitra Aktif</div>
-                <div class="table-responsive">
-                    <table id="recent-vendors-table"></table>
-                </div>
+
+            <h2 class="ax-grup"><i class="ph-bold ph-storefront"></i> Warung &amp; Menu</h2>
+            <div class="ax-kisi">
+                <button type="button" class="ax-tile" data-ax-buka="vendors"><i class="ax-bd" id="ax-b-vendors" hidden>0</i><span class="ax-ic c-or"><i class="ph-fill ph-storefront"></i></span><b>Mitra</b></button>
+                <button type="button" class="ax-tile" data-ax-buka="products"><span class="ax-ic c-or"><i class="ph-fill ph-bowl-food"></i></span><b>Katalog Menu</b></button>
+                <button type="button" class="ax-tile" data-ax-buka="lengkapi"><i class="ax-bd" id="ax-b-lengkapi" hidden>0</i><span class="ax-ic c-me"><i class="ph-fill ph-camera-plus"></i></span><b>Perlu Dilengkapi</b></button>
+                <button type="button" class="ax-tile" data-ax-buka="umkm"><span class="ax-ic c-or"><i class="ph-fill ph-book-open-text"></i></span><b>Buku Menu UMKM</b></button>
             </div>
+
+            <h2 class="ax-grup"><i class="ph-bold ph-user-check"></i> Seller</h2>
+            <div class="ax-kisi">
+                <button type="button" class="ax-tile" data-ax-buka="pendaftaran"><i class="ax-bd" id="ax-b-daftar" hidden>0</i><span class="ax-ic c-bi"><i class="ph-fill ph-user-plus"></i></span><b>Pendaftaran</b></button>
+                <button type="button" class="ax-tile" data-ax-buka="pindahgmail"><i class="ax-bd" id="ax-b-pindah" hidden>0</i><span class="ax-ic c-bi"><i class="ph-bold ph-arrows-clockwise"></i></span><b>Pindah Gmail</b></button>
+                <a class="ax-tile" href="warung-uji.html"><span class="ax-ic c-bi"><i class="ph-fill ph-flask"></i></span><b>Warung Uji</b></a>
+            </div>
+
+            <h2 class="ax-grup"><i class="ph-bold ph-users"></i> Pelanggan &amp; Ulasan</h2>
+            <div class="ax-kisi">
+                <button type="button" class="ax-tile" data-ax-buka="reviews"><i class="ax-bd" id="ax-b-ulasan" hidden>0</i><span class="ax-ic c-ku"><i class="ph-fill ph-star"></i></span><b>Ulasan</b></button>
+                <button type="button" class="ax-tile" data-ax-buka="saran"><i class="ax-bd" id="ax-b-saran" hidden>0</i><span class="ax-ic c-ku"><i class="ph-fill ph-lightbulb"></i></span><b>Saran</b></button>
+                <button type="button" class="ax-tile" data-ax-buka="pelanggan"><span class="ax-ic c-ku"><i class="ph-fill ph-users-three"></i></span><b>Pelanggan</b></button>
+            </div>
+
+            <h2 class="ax-grup"><i class="ph-bold ph-gear-six"></i> Pengaturan Aplikasi</h2>
+            <div class="ax-kisi">
+                <button type="button" class="ax-tile" data-ax-buka="kategori"><span class="ax-ic c-hi"><i class="ph-fill ph-squares-four"></i></span><b>Kategori</b></button>
+                <button type="button" class="ax-tile" data-ax-buka="uifood"><span class="ax-ic c-hi"><i class="ph-fill ph-paint-brush"></i></span><b>Tampilan Food</b></button>
+                <button type="button" class="ax-tile" data-ax-buka="lainnya"><span class="ax-ic c-hi"><i class="ph-fill ph-cloud-arrow-down"></i></span><b>Cadangan Data</b></button>
+            </div>
+            <div style="height:10px;"></div>
         </div>
 
         <!-- VENDORS PAGE -->
         <div id="page-vendors" class="page-content">
-            <div class="page-header">
-                <h1 class="page-title">Daftar Mitra</h1>
-                <p class="page-subtitle">Kelola status & Mitra Andalan</p>
-            </div>
+            <!-- MITRA (8 Des 2026): kartu dengan foto profil warung, tanda warung double di atas -->
+            <button type="button" class="ax-banner" id="ax-double-banner" hidden>
+                <i class="ph-fill ph-copy"></i>
+                <span><b id="ax-double-teks">0 warung kemungkinan double</b><br>Ketuk untuk meninjau</span>
+            </button>
 
-            <!-- FILTER MITRA (31 Okt 2026) -->
             <div class="ap-chips" role="group" aria-label="Saring mitra">
                 <button type="button" class="ap-chip" data-ap-f="semua" aria-pressed="true">Semua <span id="ap-f-semua">0</span></button>
                 <button type="button" class="ap-chip" data-ap-f="buka" aria-pressed="false">Buka <span id="ap-f-buka">0</span></button>
                 <button type="button" class="ap-chip" data-ap-f="tutup" aria-pressed="false">Tutup <span id="ap-f-tutup">0</span></button>
+                <button type="button" class="ap-chip" data-ap-f="double" aria-pressed="false">Double <i class="ap-chip-bd" id="ap-f-double">0</i></button>
                 <button type="button" class="ap-chip" data-ap-f="kosong" aria-pressed="false">Belum ada menu <i class="ap-chip-bd" id="ap-f-kosong">0</i></button>
             </div>
-            <div class="ap-info-merah" id="ap-f-ket" hidden>Warung di bawah ini belum punya menu, jadi pelanggan belum bisa memesan dari katalog. Isi menunya lewat tab <b>Menu</b> (pilih warungnya), atau minta mitra mengisi sendiri.</div>
+            <div class="ap-info-merah" id="ap-f-ket" hidden>Warung di bawah ini belum punya menu, jadi pelanggan belum bisa memesan dari katalog. Ketuk warungnya lalu tombol <b>Menu</b> untuk mengisi, atau buka halaman <b>Perlu Dilengkapi</b>.</div>
+            <div class="ax-info" id="ax-double-ket" hidden>Warung di bawah ini punya nomor WA, Gmail, atau nama yang sama / mirip dengan warung lain (warung cabang &amp; warung uji tidak dihitung). Ketuk warungnya untuk melihat pasangannya. Kalau memang bukan double, tekan <b>Bukan double</b>.</div>
 
-            <div style="position: relative; margin-bottom: 20px;">
-                <i class="ph ph-magnifying-glass" style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--gray); font-size: 20px;"></i>
-                <input type="text" id="search-vendors" class="form-input" style="padding-left: 45px;" placeholder="Cari nama warung, kategori, atau lokasi..." oninput="renderVendorsList()">
+            <div class="ax-cari">
+                <i class="ph ph-magnifying-glass"></i>
+                <input type="text" id="search-vendors" class="form-input" placeholder="Cari nama warung, kategori, atau lokasi..." oninput="renderVendorsList()">
             </div>
 
-            <div class="data-card">
-                <div class="table-responsive">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Warung & Akses</th>
-                                <th>Kategori & Lokasi</th>
-                                <th>Andalan</th>
-                                <th>Status</th>
-                                <th>Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody id="vendor-list-body"></tbody>
-                    </table>
-                </div>
-            </div>
-            <button class="btn-add-float" onclick="openAddModal()"><i class="ph-bold ph-plus"></i></button>
+            <div id="vendor-list-body" class="ax-list"></div>
+            <p style="font-size:11.5px; color:var(--gray); text-align:center; margin:14px 0 70px;">Tahan ikon <i class="ph-bold ph-dots-six-vertical"></i> lalu geser untuk mengubah urutan warung.</p>
+            <button class="btn-add-float" onclick="openAddModal()" aria-label="Tambah mitra"><i class="ph-bold ph-plus"></i></button>
         </div>
 
         <!-- PENGATURAN UI HALAMAN FOOD (menggantikan halaman Tagihan) -->
@@ -614,198 +781,120 @@
 
         <!-- PRODUCTS PAGE -->
         <div id="page-products" class="page-content">
-            <div class="page-header">
-                <h1 class="page-title">Katalog Menu</h1>
-                <p class="page-subtitle">Kontrol stok menu per mitra</p>
-            </div>
-            
+            <!-- KATALOG MENU (8 Des 2026): daftar warung dengan foto, lalu kartu menu bergambar -->
             <div id="menu-vendor-list-view">
-                <div style="position: relative; margin-bottom: 20px;">
-                    <i class="ph ph-magnifying-glass" style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--gray); font-size: 20px;"></i>
-                    <input type="text" id="search-menu-vendors" class="form-input" style="padding-left: 45px;" placeholder="Cari nama mitra..." oninput="renderVendorMenuOverview()">
+                <div class="ax-cari">
+                    <i class="ph ph-magnifying-glass"></i>
+                    <input type="text" id="search-menu-vendors" class="form-input" placeholder="Cari nama warung..." oninput="renderVendorMenuOverview()">
                 </div>
-
-                <div class="data-card">
-                    <div class="table-responsive">
-                        <table>
-                            <thead><tr><th>Mitra</th><th>Menu</th><th>Aksi</th></tr></thead>
-                            <tbody id="menu-vendor-body"></tbody>
-                        </table>
-                    </div>
+                <div class="ap-chips" role="group" aria-label="Saring warung">
+                    <button type="button" class="ap-chip" data-axk="semua" aria-pressed="true">Semua <span id="axk-semua">0</span></button>
+                    <button type="button" class="ap-chip" data-axk="kosong" aria-pressed="false">Belum ada menu <span id="axk-kosong">0</span></button>
+                    <button type="button" class="ap-chip" data-axk="foto" aria-pressed="false">Ada menu tanpa foto <span id="axk-foto">0</span></button>
                 </div>
+                <div id="menu-vendor-body" class="ax-list"></div>
             </div>
 
             <div id="menu-detail-view" style="display:none;">
-                <button class="btn-status" style="margin-bottom:15px; background:#eee; color:#555;" onclick="showMenuVendorList()">
-                    <i class="ph ph-arrow-left"></i> Kembali
-                </button>
-                <h3 id="detail-vendor-name" style="margin-bottom:15px;"></h3>
-                
-                <div style="position: relative; margin-bottom: 20px;">
-                    <i class="ph ph-magnifying-glass" style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--gray); font-size: 20px;"></i>
-                    <input type="text" id="search-menu-detail" class="form-input" style="padding-left: 45px;" placeholder="Cari nama menu atau kategori..." oninput="renderDetailProducts(currentVendorView)">
-                </div>
-
-                <div class="data-card">
-                    <div class="table-responsive">
-                        <table>
-                            <thead><tr><th>Menu & Kategori</th><th>Harga</th><th>Stok</th><th>Aksi</th></tr></thead>
-                            <tbody id="detail-product-body"></tbody>
-                        </table>
+                <div class="ax-dhead">
+                    <div class="ax-av besar" id="axk-av"></div>
+                    <div class="ax-isi">
+                        <div class="ax-nama" id="detail-vendor-name"></div>
+                        <div class="ax-ket" id="axk-sub"></div>
                     </div>
                 </div>
+                <button type="button" class="ax-btn baris primer ax-sticky-btn" id="axk-kelola"><i class="ph-bold ph-plus"></i> Tambah menu / pasang foto</button>
+                <div class="ax-cari">
+                    <i class="ph ph-magnifying-glass"></i>
+                    <input type="text" id="search-menu-detail" class="form-input" placeholder="Cari nama menu atau kategori..." oninput="renderDetailProducts()">
+                </div>
+                <div id="detail-product-body" class="ax-grid"></div>
+                <p style="font-size:11.5px; color:var(--gray); text-align:center; margin:14px 0;">Ketuk foto menu untuk mengganti foto, nama, harga, dan varian.</p>
             </div>
         </div>
 
         <!-- REVIEWS PAGE -->
         <div id="page-reviews" class="page-content">
-            <div class="page-header">
-                <h1 class="page-title">Ulasan</h1>
-                <p class="page-subtitle">Pantau feedback dari pelanggan</p>
-            </div>
-            
-            <!-- CAPSULE TABS -->
+            <!-- ULASAN (8 Des 2026): warung yang punya ulasan baru diberi angka merah & tampil paling atas -->
             <div class="capsule-tabs">
-                <div class="capsule-tab active" onclick="switchReviewTab('mitra', this)">Ulasan Mitra</div>
-                <div class="capsule-tab" onclick="switchReviewTab('projekgo', this)">Ulasan Projekgo</div>
-                <div class="capsule-tab" onclick="switchReviewTab('saran', this)">Saran &amp; Masukan <span id="saran-badge" style="display:none; background:#dc2626; color:#fff; font-size:10px; font-weight:700; padding:1px 6px; border-radius:10px; margin-left:4px;">0</span></div>
+                <div class="capsule-tab active" role="button" tabindex="0" onclick="switchReviewTab('mitra', this)">Warung <i class="ap-chip-bd" id="ax-tab-ulasan" hidden>0</i></div>
+                <div class="capsule-tab" role="button" tabindex="0" onclick="switchReviewTab('projekgo', this)">Aplikasi</div>
+                <div class="capsule-tab" role="button" tabindex="0" onclick="switchReviewTab('saran', this)">Saran <span id="saran-badge" class="ap-chip-bd" style="display:none;">0</span></div>
             </div>
 
-            <!-- TAB CONTENT: MITRA -->
+            <!-- TAB: ULASAN WARUNG -->
             <div id="tab-review-mitra">
                 <div id="review-vendor-list">
-                    <div class="data-card">
-                        <div class="table-responsive">
-                            <table>
-                                <thead><tr><th>Mitra</th><th>Rating</th><th>Aksi</th></tr></thead>
-                                <tbody id="review-vendor-body"></tbody>
-                            </table>
-                        </div>
+                    <div class="ax-cari">
+                        <i class="ph ph-magnifying-glass"></i>
+                        <input type="text" id="ax-cari-ulasan" class="form-input" placeholder="Cari nama warung..." oninput="renderReviewVendors()">
                     </div>
+                    <div id="review-vendor-body" class="ax-list"></div>
                 </div>
 
                 <div id="review-detail-view" style="display:none;">
-                    <button class="btn-status" style="margin-bottom:15px; background:#eee; color:#555;" onclick="showReviewList()">
-                        <i class="ph ph-arrow-left"></i> Kembali
-                    </button>
-                    <div class="stat-card" style="margin-bottom: 20px;">
-                        <div id="rev-detail-icon" class="stat-icon" style="background:#fffbeb; color:#d97706;"><i class="ph-fill ph-star"></i></div>
-                        <div class="stat-info">
-                            <div id="rev-detail-vendor-name" style="font-weight:700; color:var(--dark);">Nama Warung</div>
-                            <span id="rev-detail-avg-rating">0.0</span> <small style="color:var(--gray); font-weight:400;">/ 5.0</small>
+                    <div class="ax-dhead">
+                        <div class="ax-av besar" id="ax-rev-av"></div>
+                        <div class="ax-isi">
+                            <div class="ax-nama" id="rev-detail-vendor-name">Nama Warung</div>
+                            <div class="ax-ket"><span class="ax-rating"><i class="ph-fill ph-star"></i> <span id="rev-detail-avg-rating">0.0</span></span> <span id="ax-rev-sub"></span></div>
                         </div>
                     </div>
-                    <div class="data-card">
-                        <div class="card-header">Komentar Terbaru</div>
-                        <div id="review-items-container">
-                            <!-- Ulasan per user akan muncul di sini -->
-                        </div>
-                    </div>
+                    <div id="review-items-container" class="ax-list"></div>
                 </div>
             </div>
 
-            <!-- TAB CONTENT: PROJEKGO -->
+            <!-- TAB: ULASAN APLIKASI PROJEKGO -->
             <div id="tab-review-projekgo" style="display:none;">
-                <div class="stat-card" style="margin-bottom: 20px;">
-                    <div class="stat-icon" style="background:#eff6ff; color:#2563eb;"><i class="ph-fill ph-rocket"></i></div>
-                    <div class="stat-info">
-                        <div style="font-weight:700; color:var(--dark);">Aplikasi Projekgo</div>
-                        <span id="rev-projekgo-avg-rating">0.0</span> <small style="color:var(--gray); font-weight:400;">/ 5.0</small>
+                <div class="ax-dhead">
+                    <div class="ax-av besar" style="background:#185FA5;"><i class="ph-fill ph-rocket" style="font-size:26px;"></i></div>
+                    <div class="ax-isi">
+                        <div class="ax-nama">Aplikasi Projekgo</div>
+                        <div class="ax-ket"><span class="ax-rating"><i class="ph-fill ph-star"></i> <span id="rev-projekgo-avg-rating">0.0</span></span> dari 5</div>
                     </div>
                 </div>
-                <div class="data-card">
-                    <div class="card-header">Komentar Pengguna</div>
-                    <div id="projekgo-reviews-container">
-                        <!-- Ulasan Projekgo akan muncul di sini -->
-                    </div>
-                </div>
+                <div id="projekgo-reviews-container"></div>
             </div>
 
-            <!-- TAB CONTENT: SARAN & MASUKAN (dari kartu "Saran dan Masukan" di aplikasi pelanggan) -->
+            <!-- TAB: SARAN & MASUKAN (dari kartu "Saran dan Masukan" di aplikasi pelanggan) -->
             <div id="tab-review-saran" style="display:none;">
-                <div class="stat-card" style="margin-bottom: 20px;">
-                    <div class="stat-icon" style="background:#fff7ed; color:#ea580c;"><i class="ph-fill ph-lightbulb"></i></div>
-                    <div class="stat-info">
-                        <div style="font-weight:700; color:var(--dark);">Masukan Pelanggan</div>
-                        <span id="saran-total">0</span> <small style="color:var(--gray); font-weight:400;">masukan, <span id="saran-baru">0</span> belum dibaca</small>
-                    </div>
+                <div class="ax-ringkas" style="grid-template-columns:1fr 1fr;">
+                    <div><b id="saran-total">0</b><span>Semua masukan</span></div>
+                    <div><b id="saran-baru">0</b><span>Belum dibaca</span></div>
                 </div>
-                <div class="data-card">
-                    <div class="card-header">Kotak Saran</div>
-                    <div id="saran-container">
-                        <!-- Saran & masukan akan muncul di sini -->
-                    </div>
-                </div>
+                <div id="saran-container"></div>
             </div>
         </div>
 
         <!-- PENDAFTARAN PAGE -->
         <div id="page-pendaftaran" class="page-content">
-            <div class="page-header">
-                <h1 class="page-title">Pendaftaran Seller</h1>
-                <p class="page-subtitle">Kelola pengajuan mitra baru</p>
+            <!-- PENDAFTARAN SELLER (8 Des 2026): kartu + tab Menunggu / Sudah di-ACC -->
+            <div id="pengajuan-ringkasan" hidden style="display:none;"></div>
+            <div class="ax-tab" role="group" aria-label="Status pendaftaran">
+                <button type="button" data-axp="menunggu" aria-pressed="true">Menunggu <i class="ap-chip-bd" id="axp-n-menunggu">0</i></button>
+                <button type="button" data-axp="acc" aria-pressed="false">Sudah di-ACC <span id="axp-n-acc">0</span></button>
             </div>
-            
-            <div id="pengajuan-ringkasan" style="display:none; background:#fff7ed; border:1px solid #fed7aa; color:#9a3412; border-radius:12px; padding:12px 14px; margin-bottom:16px; font-size:12.5px; font-weight:700;"></div>
-
-            <div style="position: relative; margin-bottom: 20px;">
-                <i class="ph ph-magnifying-glass" style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--gray); font-size: 20px;"></i>
-                <input type="text" id="search-pengajuan" class="form-input" style="padding-left: 45px;" placeholder="Cari nama pemilik atau warung..." oninput="window.renderPengajuanMitra()">
+            <div class="ax-cari">
+                <i class="ph ph-magnifying-glass"></i>
+                <input type="text" id="search-pengajuan" class="form-input" placeholder="Cari nama pemilik atau warung..." oninput="window.renderPengajuanMitra()">
             </div>
-
-            <div class="data-card">
-                <div class="table-responsive">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Info Pendaftar</th>
-                                <th>Alamat & Kontak</th>
-                                <th>Tanggal</th>
-                                <th>Status & Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody id="pengajuan-list-body">
-                            <tr>
-                                <td colspan="4" style="text-align:center; padding:30px; color:#999;">Memuat data...</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+            <div id="pengajuan-list-body" class="ax-list"><div class="ax-kosong">Memuat data...</div></div>
         </div>
 
         <!-- UMKM PAGE (Langkah 1: Kerangka Halaman) -->
         <div id="page-umkm" class="page-content">
+            <!-- BUKU MENU UMKM (8 Des 2026): kartu dengan foto warung -->
             <div class="page-header">
                 <h1 class="page-title">UMKM Lokal</h1>
-                <p class="page-subtitle">Kelola data UMKM (Dikelola penuh oleh Admin)</p>
+                <p class="page-subtitle">Warung yang dikelola penuh oleh admin. Ketuk warung untuk mengatur menu, jam buka, dan foto.</p>
             </div>
-            
-            <div style="position: relative; margin-bottom: 20px;">
-                <i class="ph ph-magnifying-glass" style="position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--gray); font-size: 20px;"></i>
-                <input type="text" id="search-umkm" class="form-input" style="padding-left: 45px;" placeholder="Cari nama UMKM atau lokasi..." oninput="window.renderWarungAdminList()">
+            <div class="ax-cari">
+                <i class="ph ph-magnifying-glass"></i>
+                <input type="text" id="search-umkm" class="form-input" placeholder="Cari nama UMKM atau lokasi..." oninput="window.renderWarungAdminList()">
             </div>
-
-            <div class="data-card">
-                <div class="table-responsive">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Info UMKM</th>
-                                <th>Jam Operasional</th>
-                                <th>Lokasi & Kategori</th>
-                                <th>Aksi</th>
-                            </tr>
-                        </thead>
-                        <tbody id="umkm-list-body">
-                            <tr>
-                                <td colspan="4" style="text-align:center; padding:30px; color:#999;">Belum ada data UMKM.</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-            <button class="btn-add-float" onclick="window.openAddWarungAdminModal()"><i class="ph-bold ph-plus"></i></button>
+            <div id="umkm-list-body" class="ax-list"><div class="ax-kosong">Belum ada data UMKM.</div></div>
+            <div style="height:70px;"></div>
+            <button class="btn-add-float" onclick="window.openAddWarungAdminModal()" aria-label="Tambah UMKM"><i class="ph-bold ph-plus"></i></button>
         </div>
 
         <!-- HALAMAN KELOLA WARUNG UMKM (menu, jam buka, profil & foto) — bukan pop-up -->
@@ -1007,22 +1096,52 @@
             <div id="pg-daftar"><div class="pg-kosong">Memuat...</div></div>
         </div>
 
-        <!-- PELANGGAN (blokir akun pemesan palsu) -->
-        <div id="page-pelanggan" class="page-content">
-            <div class="page-header">
-                <h1 class="page-title">Pelanggan</h1>
-                <p class="page-subtitle">Akun Google pelanggan aplikasi katalog. Akun yang diblokir tidak bisa mengirim pesanan dari aplikasi.</p>
+        <!-- PERLU DILENGKAPI (8 Des 2026): warung yang belum ada menu / menu belum ada foto -->
+        <div id="page-lengkapi" class="page-content">
+            <div class="ax-dhead" style="display:block;">
+                <div style="display:flex; justify-content:space-between; align-items:baseline; gap:8px;">
+                    <b style="font-size:14px;">Kelengkapan katalog</b>
+                    <span style="font-size:12px; font-weight:700; color:var(--gray);" id="axl-persen">0%</span>
+                </div>
+                <div class="ax-progress"><div id="axl-bar" style="width:0%;"></div></div>
+                <div class="ax-ket" id="axl-ket" style="margin-top:6px;"></div>
             </div>
-            <input type="search" id="pl-cari-pelanggan" class="pg-cari" placeholder="Cari nama, nomor WA, atau Gmail..." aria-label="Cari pelanggan">
-            <div id="pl-daftar"><div class="pg-kosong">Memuat...</div></div>
+            <div class="ax-tab" role="group" aria-label="Jenis kekurangan">
+                <button type="button" data-axl="kosong" aria-pressed="true">Belum ada menu <i class="ap-chip-bd" id="axl-n-kosong">0</i></button>
+                <button type="button" data-axl="foto" aria-pressed="false">Menu tanpa foto <i class="ap-chip-bd" id="axl-n-foto">0</i></button>
+            </div>
+            <div class="ax-info" id="axl-info"></div>
+            <div id="axl-daftar" class="ax-list"></div>
+            <div style="height:20px;"></div>
+        </div>
+
+        <!-- PELANGGAN (blokir akun pemesan palsu) — dirombak 8 Des 2026 -->
+        <div id="page-pelanggan" class="page-content">
+            <div class="ax-ringkas">
+                <div><b id="axu-total">0</b><span>Total</span></div>
+                <div><b id="axu-pesan">0</b><span>Pernah pesan</span></div>
+                <div><b id="axu-blokir">0</b><span>Diblokir</span></div>
+            </div>
+            <div class="ap-chips" role="group" aria-label="Urutkan pelanggan">
+                <button type="button" class="ap-chip" data-axu="pesan" aria-pressed="true">Paling banyak pesan</button>
+                <button type="button" class="ap-chip" data-axu="baru" aria-pressed="false">Terbaru daftar</button>
+                <button type="button" class="ap-chip" data-axu="belum" aria-pressed="false">Belum pernah pesan</button>
+                <button type="button" class="ap-chip" data-axu="blokir" aria-pressed="false">Diblokir</button>
+            </div>
+            <div class="ax-cari">
+                <i class="ph ph-magnifying-glass"></i>
+                <input type="search" id="pl-cari-pelanggan" class="form-input" placeholder="Cari nama, nomor WA, atau Gmail..." aria-label="Cari pelanggan">
+            </div>
+            <p style="font-size:11.5px; color:var(--gray); margin:0 4px 10px; line-height:1.5;">Akun yang diblokir tidak bisa mengirim pesanan dari aplikasi. Jumlah pesanan dihitung dari pesanan lewat aplikasi.</p>
+            <div id="pl-daftar" class="ax-list"><div class="pg-kosong">Memuat...</div></div>
         </div>
 
         <div id="page-lainnya" class="page-content">
             <div class="page-header">
                 <h1 class="page-title">Lainnya</h1>
             </div>
-            <h2 class="ap-grp">Seller &amp; katalog</h2>
-            <div class="ap-kisi">
+            <h2 class="ap-grp" hidden>Seller &amp; katalog</h2>
+            <div class="ap-kisi" hidden><!-- (8 Des 2026) menu ini sudah pindah ke Beranda -->
                 <button type="button" class="ap-kt" data-ap-buka="pendaftaran"><i class="ap-kt-bd" id="ap-n-daftar2" hidden>0</i><span class="ap-ik ap-biru"><i class="ph-bold ph-user-plus"></i></span><b>Pendaftaran Seller</b></button>
                 <button type="button" class="ap-kt" data-ap-buka="pindahgmail"><i class="ap-kt-bd" id="ap-n-pindah2" hidden>0</i><span class="ap-ik ap-biru"><i class="ph-bold ph-arrows-clockwise"></i></span><b>Pindah Gmail</b></button>
                 <button type="button" class="ap-kt" data-ap-buka="pelanggan"><span class="ap-ik ap-biru"><i class="ph-bold ph-users-three"></i></span><b>Pelanggan</b></button>
@@ -1079,7 +1198,7 @@
     </div>
 
     <!-- BOTTOM NAV -->
-    <div class="bottom-nav">
+    <div class="bottom-nav" hidden aria-hidden="true"><!-- (8 Des 2026) navbar tidak dipakai lagi: semua menu ada di Beranda -->
         <!-- (31 Okt 2026) 5 tombol: Beranda, Mitra, Menu, Ulasan, Lainnya. Angka merah = perlu dicek -->
         <div class="nav-item active" id="nav-dashboard" role="button" tabindex="0" onclick="showPage('dashboard', this)">
             <i class="ph ph-house"></i>
@@ -3035,7 +3154,7 @@
 
         // FUNGSI SIMPAN URUTAN BARU KE FIRESTORE
         window.saveVendorOrder = async () => {
-            const rows = document.querySelectorAll('#vendor-list-body tr');
+            const rows = document.querySelectorAll('#vendor-list-body [data-id]');   // (8 Des 2026) kartu, bukan baris tabel
             
             // Tampilkan Overlay Loading saat memproses
             const overlay = document.createElement('div');
@@ -3586,11 +3705,11 @@
                 window.renderPengajuanMitra();
 
                 // 7. Notifikasi Berhasil
-                customAlert(`Cabang Berhasil Ditambahkan!\n\nNama: ${pengajuanData.nama_warung}\nID Sistem: ${newVendorId}\nEmail Terkait: ${pengajuanData.email_terdaftar}\n\nCabang ini sudah otomatis terhubung ke aplikasi Mitra (tanpa perlu buat password baru).`);
+                customAlert(`Cabang Berhasil Ditambahkan!\n\nNama: ${esc(pengajuanData.nama_warung)}\nID Sistem: ${esc(newVendorId)}\nEmail Terkait: ${esc(pengajuanData.email_terdaftar)}\n\nCabang ini sudah otomatis terhubung ke aplikasi Mitra (tanpa perlu buat password baru).`);
 
             } catch (error) {
                 console.error("Gagal menambah cabang:", error);
-                customAlert("Gagal melakukan ACC Cabang Baru:\n" + error.message);
+                customAlert("Gagal melakukan ACC Cabang Baru:\n" + esc(error.message));
             }
         }
 
@@ -6290,6 +6409,968 @@
             }
         }
 
+        /* ================= TAMPILAN BARU ADPRO (8 Des 2026) =================
+           - Tanpa navbar bawah: semua menu ada di Beranda, dikelompokkan per kategori.
+           - Setiap halaman punya tombol kembali di kiri atas. Tombol kembali di HP juga kembali
+             ke Beranda (atau menutup halaman detail yang sedang terbuka).
+           - Halaman Mitra, Katalog Menu, Perlu Dilengkapi, Ulasan, Pendaftaran, Pelanggan, dan
+             Buku Menu UMKM digambar ulang dalam bentuk kartu dengan foto profil warung.
+           - Cara menyimpan data TIDAK berubah: tetap memakai fungsi lama (toggleStatus, accPengajuan,
+             askDelete, kelola menu UMKM, dll). Tidak ada koleksi atau field baru di database.
+           - Keamanan: semua teks dari database ditempel lewat esc() atau textContent; tombol memakai
+             nomor urut (bukan ID/nama mentah di onclick); foto hanya dari alamat https://. */
+        (function () {
+            const $ = (id) => document.getElementById(id);
+            const JUDUL = {
+                vendors: 'Mitra', products: 'Katalog Menu', lengkapi: 'Perlu Dilengkapi', umkm: 'Buku Menu UMKM',
+                'umkm-kelola': 'Kelola Warung', pendaftaran: 'Pendaftaran Seller', pindahgmail: 'Pindah Gmail',
+                reviews: 'Ulasan & Saran', pelanggan: 'Pelanggan', kategori: 'Kategori', uifood: 'Tampilan Food',
+                lainnya: 'Cadangan Data', tagihan: 'Tagihan'
+            };
+            const subTeks = {};
+            let halAktif = 'dashboard';
+            const tumpukan = [];   // halaman detail yang sedang terbuka: [{ nama, judul, sub, tutup }]
+
+            // ---------- PEMBANTU ----------
+            const angka = (n) => (n > 99 ? '99+' : String(n));          // angka pasti; "99+" hanya di atas 99
+            const setBadge = (id, n) => { const el = $(id); if (!el) return; el.textContent = angka(n); el.hidden = !n; };
+            const WARNA = ['#C2410C', '#2F8F6B', '#185FA5', '#7C3AED', '#B45309', '#BE123C', '#0F766E', '#4D7C0F'];
+            const warnaDari = (s) => { let h = 0; String(s || '').split('').forEach(c => { h = (h * 31 + c.charCodeAt(0)) >>> 0; }); return WARNA[h % WARNA.length]; };
+            const inisial = (nama) => {
+                const k = String(nama || '').replace(/[^A-Za-z0-9 ]/g, ' ').trim().split(/\s+/).filter(Boolean);
+                return ((k[0] ? k[0][0] : '?') + (k[1] ? k[1][0] : '')).toUpperCase();
+            };
+            const urlAman = (u) => typeof u === 'string' && /^https:\/\/[^\s"'<>\\]+$/i.test(u);
+            const avatarHtml = (v) => {
+                const foto = urlAman(v && v.shop_photo) ? v.shop_photo : '';
+                return `<div class="ax-av" style="background:${warnaDari(v && (v.id || v.nama_warung))}" aria-hidden="true">${esc(inisial(v && v.nama_warung))}${foto ? `<img src="${esc(foto)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</div>`;
+            };
+            const isiAvatar = (el, v) => {
+                if (!el) return;
+                el.textContent = inisial(v && v.nama_warung);
+                el.style.background = warnaDari(v && (v.id || v.nama_warung));
+                if (v && urlAman(v.shop_photo)) {
+                    const i = document.createElement('img');
+                    i.src = v.shop_photo; i.alt = ''; i.onerror = () => i.remove();
+                    el.appendChild(i);
+                }
+            };
+            const avatarEl = (nama, kunci) => {
+                const d = document.createElement('div');
+                d.className = 'ax-av';
+                d.style.background = warnaDari(kunci);
+                d.textContent = inisial(nama);
+                d.setAttribute('aria-hidden', 'true');
+                return d;
+            };
+            const waktuMs = (x) => {
+                if (!x) return 0;
+                if (typeof x.toDate === 'function') return x.toDate().getTime();
+                if (typeof x === 'object' && x.seconds) return x.seconds * 1000;
+                return Number(x) || Date.parse(x) || 0;
+            };
+            const tgl = (ms) => (ms ? new Date(ms).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '-');
+            const nomorWA = (no) => { let p = String(no || '').replace(/\D/g, ''); if (p.startsWith('0')) p = '62' + p.slice(1); else if (p.startsWith('8')) p = '62' + p; return p; };
+            const punyaFoto = (p) => [p.foto_url, p.foto, p.image_url, p.gambar].some(urlAman);
+            const habisMenu = (p) => p.is_sold_out === true || p.is_available === false;
+            const tutupWarung = (v) => String(v.status || 'BUKA').toUpperCase() === 'TUTUP';
+            // Tombol yang harus diketuk dua kali (pengganti confirm(), yang diblokir di sebagian HP)
+            const duaKetuk = (btn, teks) => {
+                if (btn.dataset.yakin === '1') { btn.dataset.yakin = ''; clearTimeout(btn._t); return true; }
+                btn.dataset.yakin = '1';
+                const asli = btn.innerHTML;
+                btn.textContent = teks;
+                btn._t = setTimeout(() => { btn.dataset.yakin = ''; btn.innerHTML = asli; }, 3500);
+                return false;
+            };
+
+            // Menu per warung (cocok lewat vendor_id; data lama tanpa vendor_id dicocokkan lewat nama warung)
+            function petaMenu() {
+                const m = new Map(), namaKeId = new Map();
+                adminAllVendors.forEach(v => { m.set(v.id, []); if (v.nama_warung && !namaKeId.has(v.nama_warung)) namaKeId.set(v.nama_warung, v.id); });
+                adminAllProducts.forEach(p => {
+                    const id = (p.vendor_id && m.has(p.vendor_id)) ? p.vendor_id : (!p.vendor_id && p.vendor_name ? namaKeId.get(p.vendor_name) : null);
+                    if (id) m.get(id).push(p);
+                });
+                return m;
+            }
+
+            // ---------- WARUNG DOUBLE ----------
+            // Dianggap "kemungkinan double" kalau nomor WA sama, Gmail sama, atau nama sama / beda 1 huruf.
+            // Warung cabang (memang memakai Gmail induk) dan warung uji tidak dihitung.
+            // "Bukan double" hanya disimpan di perangkat ini (localStorage), tidak ke database.
+            const KUNCI_BUKAN = 'apx_bukan_double';
+            const bacaBukan = () => { try { const a = JSON.parse(localStorage.getItem(KUNCI_BUKAN) || '[]'); return new Set(Array.isArray(a) ? a.filter(x => typeof x === 'string') : []); } catch (e) { return new Set(); } };
+            const simpanBukan = (set) => { try { localStorage.setItem(KUNCI_BUKAN, JSON.stringify([...set].slice(-500))); } catch (e) {} };
+            const kunciPasang = (x, y) => [x, y].sort().join('|');
+            const KATA_UMUM = new Set(['warung', 'warteg', 'kedai', 'toko', 'rm', 'rumah', 'makan', 'depot', 'lapak', 'cafe', 'kafe', 'resto', 'restoran', 'kantin']);
+            const normNama = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(k => k && !KATA_UMUM.has(k)).join('');
+            const jarak = (a, b) => {
+                if (Math.abs(a.length - b.length) > 1) return 2;
+                const dp = Array.from({ length: b.length + 1 }, (_, j) => j);
+                for (let i = 1; i <= a.length; i++) {
+                    let prev = dp[0]; dp[0] = i;
+                    for (let j = 1; j <= b.length; j++) { const t = dp[j]; dp[j] = Math.min(dp[j] + 1, dp[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1)); prev = t; }
+                }
+                return dp[b.length];
+            };
+            function hitungDouble() {
+                const bukan = bacaBukan();
+                const ikut = adminAllVendors
+                    .filter(v => v.is_cabang !== true && !String(v.id || '').startsWith('cabang_') && v.uji !== true)
+                    .map(v => ({ v, wa: nomorWA(v.no_wa), em: String(v.email || '').trim().toLowerCase(), nm: normNama(v.nama_warung) }));
+                const hasil = new Map();
+                for (let i = 0; i < ikut.length; i++) {
+                    for (let j = i + 1; j < ikut.length; j++) {
+                        const a = ikut[i], b = ikut[j];
+                        const alasan = [];
+                        if (a.wa.length >= 10 && a.wa === b.wa) alasan.push('nomor WA sama');
+                        if (a.em.includes('@') && a.em === b.em) alasan.push('Gmail sama');
+                        if (a.nm.length >= 4 && b.nm.length >= 4) {
+                            if (a.nm === b.nm) alasan.push('nama sama');
+                            else if (Math.min(a.nm.length, b.nm.length) >= 6 && jarak(a.nm, b.nm) <= 1) alasan.push('nama mirip');
+                        }
+                        if (!alasan.length || bukan.has(kunciPasang(a.v.id, b.v.id))) continue;
+                        if (!hasil.has(a.v.id)) hasil.set(a.v.id, []);
+                        if (!hasil.has(b.v.id)) hasil.set(b.v.id, []);
+                        hasil.get(a.v.id).push({ id: b.v.id, nama: b.v.nama_warung || b.v.id, alasan });
+                        hasil.get(b.v.id).push({ id: a.v.id, nama: a.v.nama_warung || a.v.id, alasan });
+                    }
+                }
+                return hasil;
+            }
+            window.__apxDouble = new Map();
+            window.apAdalahDouble = (v) => !!(v && window.__apxDouble.has(v.id));
+
+            // ---------- NAVIGASI & TOMBOL KEMBALI ----------
+            function tampilkan(hal) {
+                document.querySelectorAll('.page-content').forEach(p => p.classList.remove('active'));
+                const el = $('page-' + hal);
+                if (el) el.classList.add('active');
+            }
+            function segarkanBilah() {
+                const diBeranda = halAktif === 'dashboard' && !tumpukan.length;
+                $('ax-back').hidden = diBeranda;
+                $('ax-brand').hidden = !diBeranda;
+                $('ax-kanan').hidden = !diBeranda;
+                $('ax-judul').hidden = diBeranda;
+                const atas = tumpukan[tumpukan.length - 1];
+                $('ax-judul-teks').textContent = (atas && atas.judul) || JUDUL[halAktif] || '';
+                $('ax-judul-sub').textContent = atas ? (atas.sub || '') : (subTeks[halAktif] || '');
+            }
+            window.apxSetSub = (hal, teks) => { subTeks[hal] = teks || ''; if (hal === halAktif && !tumpukan.length) segarkanBilah(); };
+
+            // Riwayat browser: Beranda -> halaman (1 langkah). Halaman detail menambah langkah.
+            function aturRiwayat(hal) {
+                try {
+                    const kini = history.state || {};
+                    const kiniHal = kini.hal || 'dashboard';
+                    if (hal === 'dashboard') {
+                        if (kiniHal !== 'dashboard') history.go(-((Number(kini.sub) || 0) + 1));
+                        return;
+                    }
+                    if (kiniHal === 'dashboard') history.pushState({ hal, sub: 0 }, '');
+                    else history.replaceState({ hal, sub: 0 }, '');
+                } catch (e) { /* riwayat tidak wajib */ }
+            }
+
+            window.showPage = (pageId, el, dariRiwayat) => {
+                if (!pageId || !$('page-' + pageId)) pageId = 'dashboard';
+                while (tumpukan.length) { const s = tumpukan.pop(); try { s.tutup(); } catch (e) { console.warn(e); } }
+                halAktif = pageId;
+                tampilkan(pageId);
+                window.scrollTo(0, 0);
+
+                if (pageId === 'products') window.showMenuVendorList();
+                if (pageId === 'reviews') {
+                    const mitraTab = document.querySelector('#page-reviews .capsule-tab');
+                    if (mitraTab) window.switchReviewTab('mitra', mitraTab);
+                }
+                if (pageId === 'tagihan') window.renderTagihanList();
+                if (pageId === 'uifood') window.muatUiFood();
+                if (pageId === 'umkm') window.renderWarungAdminList();
+                if (pageId === 'pendaftaran') window.renderPengajuanMitra();
+                if (pageId === 'kategori') window.renderKategoriPage();
+                if (pageId === 'pindahgmail') window.fetchPindahGmail();
+                if (pageId === 'vendors') window.renderVendorsList();
+                if (pageId === 'lengkapi') window.apxRenderLengkapi();
+                if (window.apTandaiDilihat) {
+                    if (pageId === 'reviews') window.apTandaiDilihat('ulasan', 'saran');
+                    if (pageId === 'pendaftaran') window.apTandaiDilihat('daftar');
+                    if (pageId === 'pindahgmail') window.apTandaiDilihat('pindah');
+                }
+                if (pageId === 'pelanggan') window.fetchPelanggan();
+
+                if (!dariRiwayat) aturRiwayat(pageId);
+                segarkanBilah();
+            };
+
+            window.apxBukaSub = (nama, judul, tutup, sub) => {
+                const atas = tumpukan[tumpukan.length - 1];
+                if (atas && atas.nama === nama) { atas.judul = judul; atas.sub = sub; segarkanBilah(); return; }
+                tumpukan.push({ nama, judul, sub, tutup });
+                try { history.pushState({ hal: halAktif, sub: tumpukan.length }, ''); } catch (e) {}
+                segarkanBilah();
+            };
+            window.apxTutupSub = (nama) => {
+                const atas = tumpukan[tumpukan.length - 1];
+                if (!atas || (nama && atas.nama !== nama)) return false;
+                const st = history.state || {};
+                if (Number(st.sub) === tumpukan.length && st.hal === halAktif) {
+                    history.back();   // penutupan dijalankan oleh "popstate" di bawah
+                } else {
+                    tumpukan.pop();
+                    try { atas.tutup(); } catch (e) { console.warn(e); }
+                    segarkanBilah();
+                }
+                return true;
+            };
+            window.apxSubAktif = (nama) => { const a = tumpukan[tumpukan.length - 1]; return !!a && a.nama === nama; };
+
+            window.addEventListener('popstate', (e) => {
+                const st = e.state || {};
+                const target = Number(st.sub) || 0;
+                while (tumpukan.length > target) { const s = tumpukan.pop(); try { s.tutup(); } catch (er) { console.warn(er); } }
+                const hal = (st.hal && $('page-' + st.hal)) ? st.hal : 'dashboard';
+                if (hal !== halAktif) window.showPage(hal, null, true);
+                else segarkanBilah();
+            });
+            $('ax-back').addEventListener('click', () => { if (tumpukan.length) window.apxTutupSub(); else window.showPage('dashboard'); });
+            try { history.replaceState({ hal: 'dashboard', sub: 0 }, ''); } catch (e) {}
+
+            function segarkanHalaman(hal) {
+                if (hal === 'vendors') window.renderVendorsList();
+                if (hal === 'products') { if (currentVendorView) window.renderDetailProducts(); else window.renderVendorMenuOverview(); }
+                if (hal === 'lengkapi') window.apxRenderLengkapi();
+                if (hal === 'umkm') window.renderWarungAdminList();
+            }
+
+            // ---------- BERANDA ----------
+            const bukaTabSaran = () => {
+                const t = Array.from(document.querySelectorAll('#page-reviews .capsule-tab')).find(x => /saran/i.test(x.textContent));
+                if (t) window.switchReviewTab('saran', t);
+            };
+            document.querySelectorAll('[data-ax-buka]').forEach(b => b.addEventListener('click', () => {
+                const k = b.dataset.axBuka;
+                if (k === 'saran') { window.showPage('reviews'); bukaTabSaran(); return; }
+                window.showPage(k);
+            }));
+            document.querySelectorAll('[data-apx-cek]').forEach(b => b.addEventListener('click', () => {
+                const k = b.dataset.apxCek;
+                if (k === 'double') { window.showPage('vendors'); const c = document.querySelector('[data-ap-f="double"]'); if (c) c.click(); }
+                if (k === 'lengkapi') window.showPage('lengkapi');
+            }));
+            $('ax-alert').addEventListener('click', () => {
+                const p = $('ax-cek-panel');
+                p.hidden = !p.hidden;
+                $('ax-alert').setAttribute('aria-expanded', String(!p.hidden));
+            });
+            $('ax-tanggal').textContent = new Date().toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long' });
+
+            function dataLengkapi() {
+                const peta = petaMenu();
+                const ikut = adminAllVendors.filter(v => v.uji !== true);
+                const kosong = [], foto = [];
+                ikut.forEach(v => {
+                    const m = peta.get(v.id) || [];
+                    if (!m.length) { kosong.push({ v, m, t: [] }); return; }
+                    const t = m.filter(p => !punyaFoto(p));
+                    if (t.length) foto.push({ v, m, t });
+                });
+                return { ikut, kosong, foto };
+            }
+
+            // Dipanggil setiap kali angka merah lama dihitung ulang (lihat apLencana)
+            window.apxLencana = () => {
+                const ulasan = adminAllReviews.filter(r => r.status === 'pending' && !window.adalahSaran(r)).length;
+                const saran = adminAllSaran.filter(r => r.status !== 'dibaca').length;
+                const daftar = adminAllPengajuan.filter(p => p.status !== 'terdaftar').length;
+                const pindah = adminAllPindah.length;
+                window.__apxDouble = hitungDouble();
+                const nDouble = window.__apxDouble.size;
+                const lk = dataLengkapi();
+                const nLengkapi = lk.kosong.length + lk.foto.length;
+
+                setBadge('ax-b-vendors', nDouble);
+                setBadge('ax-b-lengkapi', nLengkapi);
+                setBadge('ax-b-daftar', daftar);
+                setBadge('ax-b-pindah', pindah);
+                setBadge('ax-b-ulasan', ulasan);
+                setBadge('ax-b-saran', saran);
+                setBadge('ap-f-double', nDouble);
+                [['ax-n-double', nDouble, 'double'], ['ax-n-lengkapi', nLengkapi, 'lengkapi']].forEach(([id, n, k]) => {
+                    const el = $(id); if (el) el.textContent = angka(n);
+                    const baris = document.querySelector('[data-apx-cek="' + k + '"]'); if (baris) baris.hidden = !n;
+                });
+
+                const total = ulasan + saran + daftar + pindah + nDouble + nLengkapi;
+                $('ax-alert').hidden = !total;
+                $('ax-alert-teks').textContent = total + ' hal perlu dicek';
+                $('ap-cek-beres').hidden = total > 0;
+                $('ap-cek-isi').hidden = false;
+                if (!total) { $('ax-cek-panel').hidden = true; $('ax-alert').setAttribute('aria-expanded', 'false'); }
+
+                $('ax-double-banner').hidden = !nDouble;
+                $('ax-double-teks').textContent = nDouble + ' warung kemungkinan double';
+            };
+
+            // ---------- HALAMAN MITRA ----------
+            const terbuka = new Set();   // kartu mitra yang sedang dibuka (tetap terbuka setelah data digambar ulang)
+            window.apxToggleMitra = (i) => {
+                const id = (window.__vendorIds || [])[i];
+                const k = document.querySelector('#vendor-list-body [data-urut="' + Number(i) + '"]');
+                if (!id || !k) return;
+                const d = k.querySelector('.ax-detail');
+                const buka = d.hidden;
+                d.hidden = !buka;
+                k.classList.toggle('buka', buka);
+                k.querySelector('.ax-kartu-tap').setAttribute('aria-expanded', String(buka));
+                if (buka) terbuka.add(id); else terbuka.delete(id);
+            };
+            window.apxBukanDouble = (i) => {
+                const id = (window.__vendorIds || [])[i];
+                const pasangan = (id && window.__apxDouble.get(id)) || [];
+                if (!pasangan.length) return;
+                const set = bacaBukan();
+                pasangan.forEach(d => set.add(kunciPasang(id, d.id)));
+                simpanBukan(set);
+                ukToast('Ditandai bukan double (tersimpan di perangkat ini)');
+                window.renderVendorsList();
+            };
+            document.querySelectorAll('[data-ap-f]').forEach(b => b.addEventListener('click', () => { $('ax-double-ket').hidden = b.dataset.apF !== 'double'; }));
+            $('ax-double-banner').addEventListener('click', () => { const c = document.querySelector('[data-ap-f="double"]'); if (c) c.click(); });
+
+            function kartuMitra(v, i, peta, bolehGeser) {
+                const buka = !tutupWarung(v);
+                const andalan = v.is_andalan === true;
+                const menu = peta.get(v.id) || [];
+                const tanpaFoto = menu.filter(p => !punyaFoto(p)).length;
+                const dbl = window.__apxDouble.get(v.id) || [];
+                const alamat = v.alamat_warung || v.lokasi || '';
+                const kat = Array.isArray(v.kategori_utama) ? v.kategori_utama.filter(Boolean).join(', ') : String(v.kategori_utama || '');
+                const sudahGmail = !!v.email && (v.login_google === true || !!v.email_login_lama || /@gmail\.com$/i.test(v.email));
+                const dikelolaAdmin = v.is_admin_managed === true;
+                const kebuka = terbuka.has(v.id);
+                const ID = `window.__vendorIds[${i}]`;
+
+                const pills = [
+                    `<span class="ax-pill ${buka ? 'p-buka' : 'p-tutup'}">${buka ? 'BUKA' : 'TUTUP'}</span>`,
+                    andalan ? '<span class="ax-pill p-andalan"><i class="ph-fill ph-star"></i> Andalan</span>' : '',
+                    dikelolaAdmin ? '<span class="ax-pill p-umkm">UMKM</span>' : '',
+                    v.is_cabang === true ? '<span class="ax-pill p-cabang">Cabang</span>' : '',
+                    v.uji === true ? '<span class="ax-pill p-uji">Warung uji</span>' : '',
+                    dbl.length ? '<span class="ax-pill p-double">Kemungkinan double</span>' : '',
+                    !menu.length ? '<span class="ax-pill p-abu">Belum ada menu</span>' : ''
+                ].join('');
+
+                let akses;
+                if (dikelolaAdmin) {
+                    akses = `<div class="ax-baris" style="margin:0;color:#6D28D9;font-weight:700;"><i class="ph-fill ph-shield-star"></i><span>Dikelola admin (tanpa login seller)</span></div>`;
+                } else if (sudahGmail) {
+                    akses = `<div class="ax-baris" style="margin:0;color:#1E7A34;font-weight:700;"><i class="ph-fill ph-google-logo"></i><span>${esc(v.email)}</span></div>
+                        <button type="button" class="ax-btn baris" style="margin-top:8px;min-height:38px;" onclick="window.openMigrateModal(${ID})">Ganti Gmail</button>`;
+                } else if (v.email) {
+                    akses = `<div class="ax-baris" style="margin:0;color:#B45309;font-weight:700;"><i class="ph-fill ph-warning-circle"></i><span>Belum pindah ke Gmail (${esc(v.email)})</span></div>
+                        <div class="ax-baris" style="color:#475569;"><i class="ph-fill ph-key"></i><span>PIN lama: <b id="pin-${esc(v.id)}" style="font-family:monospace;letter-spacing:1px;">••••••</b></span></div>
+                        <div style="display:flex;gap:6px;margin-top:8px;"><button type="button" class="ax-btn baris" style="min-height:38px;" onclick="window.lihatPin(${ID})">Lihat PIN</button><button type="button" class="ax-btn baris" style="min-height:38px;" onclick="window.openMigrateModal(${ID})">Atur Gmail</button></div>`;
+                } else {
+                    akses = `<div class="ax-baris" style="margin:0;color:#B42318;font-weight:700;"><i class="ph-fill ph-warning-circle"></i><span>Belum ada Gmail pemilik</span></div>
+                        <button type="button" class="ax-btn baris" style="margin-top:8px;min-height:38px;" onclick="window.openMigrateModal(${ID})">Atur Gmail</button>`;
+                }
+                const wa = nomorWA(v.no_wa);
+                let waBtn = '';
+                if (wa.length >= 10 && !dikelolaAdmin) {
+                    waBtn = sudahGmail
+                        ? `<a class="ax-btn baris wa" style="margin-top:8px;min-height:38px;" href="https://wa.me/${wa}" target="_blank" rel="noopener noreferrer"><i class="ph-fill ph-whatsapp-logo"></i> Chat WA warung</a>`
+                        : `<button type="button" class="ax-btn baris wa" style="margin-top:8px;min-height:38px;" onclick="window.kirimAksesWA(${ID}, '${wa}')"><i class="ph-fill ph-whatsapp-logo"></i> Kirim PIN &amp; cara pindah via WA</button>`;
+                }
+                const ketDouble = dbl.length ? `<div class="ax-double-ket">Kemungkinan double dengan: ${dbl.map(d => '<b>' + esc(d.nama) + '</b> (' + esc(d.alasan.join(', ')) + ')').join('; ')}
+                    <div style="margin-top:8px;"><button type="button" class="ax-btn baris" style="min-height:36px;" onclick="window.apxBukanDouble(${i})">Bukan double</button></div></div>` : '';
+
+                return `<div class="ax-kartu${kebuka ? ' buka' : ''}" data-id="${esc(v.id)}" data-urut="${i}">
+                    <div style="display:flex;align-items:center;">
+                        ${bolehGeser ? '<span class="drag-handle" style="cursor:grab;color:#C9BFB3;padding:0 0 0 8px;touch-action:none;display:flex;" title="Tahan dan geser untuk ubah urutan"><i class="ph-bold ph-dots-six-vertical" style="font-size:22px;"></i></span>' : ''}
+                        <button type="button" class="ax-kartu-tap" aria-expanded="${kebuka}" onclick="window.apxToggleMitra(${i})">
+                            ${avatarHtml(v)}
+                            <div class="ax-isi">
+                                <div class="ax-nama">${esc(v.nama_warung || 'Tanpa nama')}</div>
+                                <div class="ax-pills">${pills}</div>
+                                <div class="ax-ket">${esc(alamat || 'Alamat belum diisi')}</div>
+                            </div>
+                            <i class="ph-bold ph-caret-down ax-caret"></i>
+                        </button>
+                    </div>
+                    <div class="ax-detail"${kebuka ? '' : ' hidden'}>
+                        ${ketDouble}
+                        <div class="ax-baris"><i class="ph-fill ph-tag" style="color:#185FA5;"></i><span>${esc(kat || 'Belum ada kategori')}</span></div>
+                        <div class="ax-baris"><i class="ph-fill ph-clock" style="color:#B45309;"></i><span>${esc(jmTeksHariIni(v))}</span></div>
+                        <div class="ax-baris"><i class="ph-fill ph-bowl-food" style="color:#C2410C;"></i><span>${menu.length ? menu.length + ' menu' + (tanpaFoto ? ' · ' + tanpaFoto + ' belum ada foto' : ' · semua ada foto') : 'Belum ada menu'}</span></div>
+                        <div class="ax-baris" style="color:#8A7E72;"><i class="ph ph-identification-card"></i><span>ID: ${esc(v.id)}</span></div>
+                        <div class="ax-akses">${akses}${waBtn}</div>
+                        <div class="ax-aksi">
+                            <button type="button" class="ax-btn" onclick="window.toggleStatus(${ID}, this)"><i class="ph-bold ph-power"></i>${buka ? 'Tutup' : 'Buka'}</button>
+                            <button type="button" class="ax-btn${andalan ? ' on' : ''}" aria-pressed="${andalan}" onclick="window.toggleFeatured(${ID}, this)"><i class="${andalan ? 'ph-fill' : 'ph-bold'} ph-star"></i>Andalan</button>
+                            <button type="button" class="ax-btn" onclick="window.bukaKelolaUmkm(${ID}, 'menu')"><i class="ph-bold ph-bowl-food"></i>Menu</button>
+                            <button type="button" class="ax-btn" onclick="window.bukaJamMitra(${ID})"><i class="ph-bold ph-clock"></i>Jam</button>
+                        </div>
+                        <div class="ax-aksi">
+                            <button type="button" class="ax-btn" onclick="window.openEditVendorInfo(${ID})"><i class="ph-bold ph-pencil-simple"></i>Edit info</button>
+                            ${(!sudahGmail && !dikelolaAdmin) ? `<button type="button" class="ax-btn" onclick="window.openEditPin(${ID})"><i class="ph-bold ph-lock-key"></i>Ganti PIN</button>` : ''}
+                            <button type="button" class="ax-btn bahaya" onclick="window.askDelete('vendors', ${ID})"><i class="ph-bold ph-trash"></i>Hapus</button>
+                        </div>
+                    </div>
+                </div>`;
+            }
+
+            window.renderVendorsList = () => {
+                const wadah = $('vendor-list-body');
+                if (!wadah) return;
+                window.__apxDouble = hitungDouble();
+                const peta = petaMenu();
+                const kata = ($('search-vendors')?.value || '').toLowerCase().trim();
+                const daftar = adminAllVendors.filter(v => {
+                    const kat = Array.isArray(v.kategori_utama) ? v.kategori_utama.join(', ') : String(v.kategori_utama || '');
+                    const teks = [v.nama_warung, v.alamat_warung || v.lokasi, kat].join(' ').toLowerCase();
+                    return teks.includes(kata) && (typeof window.apCocokFilter !== 'function' || window.apCocokFilter(v));
+                });
+                window.apxSetSub('vendors', adminAllVendors.length + ' warung');
+                // Urutan hanya boleh digeser saat semua warung tampil (tanpa pencarian / saringan)
+                const bolehGeser = daftar.length === adminAllVendors.length;
+                if (!daftar.length) {
+                    wadah.innerHTML = '<div class="ax-kosong">Tidak ada mitra ditemukan.</div>';
+                } else {
+                    window.__vendorIds = daftar.map(v => v.id);
+                    wadah.innerHTML = daftar.map((v, i) => kartuMitra(v, i, peta, bolehGeser)).join('');
+                }
+                if (bolehGeser && daftar.length) { if (typeof window.initSortable === 'function') window.initSortable(); }
+                else if (wadah.sortableInstance) { wadah.sortableInstance.destroy(); wadah.sortableInstance = null; }
+            };
+
+            // ---------- KELOLA MENU WARUNG (halaman UMKM yang sudah ada, dipakai juga untuk seller) ----------
+            const bukaKelolaAsli = window.bukaKelolaUmkm;
+            const tutupKelolaAsli = window.tutupKelolaUmkm;
+            const bukaFormAsli = window.ukBukaFormMenu;
+            const tutupFormAsli = window.ukTutupFormMenu;
+            window.bukaKelolaUmkm = (id, tab = 'menu') => {
+                const v = adminAllVendors.find(x => x.id === id);
+                if (!v) { alert('Data warung tidak ditemukan.'); return; }
+                const umkm = v.is_admin_managed === true;
+                if (!umkm) tab = 'menu';   // seller biasa: admin hanya membantu mengisi menu & foto menu
+                const asal = halAktif;
+                bukaKelolaAsli(id, tab);
+                document.querySelectorAll('#page-umkm-kelola .uk-tab').forEach(b => { b.hidden = !umkm && b.dataset.tab !== 'menu'; });
+                const kb = document.querySelector('#page-umkm-kelola > .uk-back'); if (kb) kb.hidden = true;
+                window.apxBukaSub('kelola', v.nama_warung || 'Kelola warung', () => {
+                    tutupKelolaAsli();
+                    tampilkan(asal);
+                    segarkanHalaman(asal);
+                    window.renderVendorMenuOverview();
+                }, umkm ? 'Buku menu UMKM' : 'Menu & foto warung');
+            };
+            window.tutupKelolaUmkm = () => { if (!window.apxTutupSub('kelola')) tutupKelolaAsli(); };
+            window.ukBukaFormMenu = (id) => {
+                bukaFormAsli(id);
+                const form = $('uk-menu-form');
+                if (form && form.style.display === 'block' && window.apxSubAktif('kelola')) {
+                    window.apxBukaSub('form', id ? 'Edit menu' : 'Tambah menu', () => tutupFormAsli(), $('uk-head-nama').textContent);
+                }
+            };
+            window.ukTutupFormMenu = (diam) => {
+                if (diam !== true && window.apxSubAktif('form')) { window.apxTutupSub('form'); return; }
+                tutupFormAsli(diam);
+            };
+
+            // ---------- KATALOG MENU ----------
+            let saringKatalog = 'semua';
+            document.querySelectorAll('[data-axk]').forEach(b => b.addEventListener('click', () => {
+                saringKatalog = b.dataset.axk;
+                document.querySelectorAll('[data-axk]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+                window.renderVendorMenuOverview();
+            }));
+            window.renderVendorMenuOverview = () => {
+                const wadah = $('menu-vendor-body');
+                if (!wadah) return;
+                const peta = petaMenu();
+                const kata = ($('search-menu-vendors')?.value || '').toLowerCase().trim();
+                const info = adminAllVendors.map(v => {
+                    const m = peta.get(v.id) || [];
+                    return { v, n: m.length, tanpaFoto: m.filter(p => !punyaFoto(p)).length, habis: m.filter(habisMenu).length };
+                });
+                $('axk-semua').textContent = info.length;
+                $('axk-kosong').textContent = info.filter(x => !x.n).length;
+                $('axk-foto').textContent = info.filter(x => x.tanpaFoto).length;
+                window.apxSetSub('products', adminAllProducts.length + ' menu · ' + adminAllVendors.length + ' warung');
+                let daftar = info.filter(x => (x.v.nama_warung || '').toLowerCase().includes(kata));
+                if (saringKatalog === 'kosong') daftar = daftar.filter(x => !x.n);
+                if (saringKatalog === 'foto') daftar = daftar.filter(x => x.tanpaFoto);
+                window.__menuVendorIds = daftar.map(x => x.v.id);
+                if (!daftar.length) { wadah.innerHTML = '<div class="ax-kosong">Tidak ada warung yang cocok.</div>'; return; }
+                wadah.innerHTML = daftar.map((x, i) => `<div class="ax-kartu"><button type="button" class="ax-kartu-tap" onclick="window.openVendorMenu(${i})">
+                    ${avatarHtml(x.v)}
+                    <div class="ax-isi">
+                        <div class="ax-nama">${esc(x.v.nama_warung || 'Tanpa nama')}</div>
+                        <div class="ax-ket">${x.n ? x.n + ' menu' : 'Belum ada menu'}${x.habis ? ' · ' + x.habis + ' habis' : ''}</div>
+                        ${(!x.n || x.tanpaFoto) ? `<div class="ax-pills">${!x.n ? '<span class="ax-pill p-abu">Belum ada menu</span>' : `<span class="ax-pill p-andalan">${x.tanpaFoto} tanpa foto</span>`}</div>` : ''}
+                    </div>
+                    <i class="ph-bold ph-caret-right ax-caret"></i>
+                </button></div>`).join('');
+            };
+
+            function tutupDetailKatalog() {
+                currentVendorView = null;
+                $('menu-vendor-list-view').style.display = 'block';
+                $('menu-detail-view').style.display = 'none';
+                window.renderVendorMenuOverview();
+            }
+            window.showMenuVendorList = () => { if (!window.apxTutupSub('katalog')) tutupDetailKatalog(); };
+            window.openVendorMenu = (x) => {
+                const id = typeof x === 'number' ? (window.__menuVendorIds || [])[x] : x;
+                const v = adminAllVendors.find(w => w.id === id);
+                if (!v) return;
+                currentVendorView = v.id;
+                $('menu-vendor-list-view').style.display = 'none';
+                $('menu-detail-view').style.display = 'block';
+                $('search-menu-detail').value = '';
+                $('detail-vendor-name').textContent = v.nama_warung || 'Tanpa nama';
+                isiAvatar($('axk-av'), v);
+                window.renderDetailProducts();
+                window.scrollTo(0, 0);
+                window.apxBukaSub('katalog', v.nama_warung || 'Menu warung', tutupDetailKatalog, 'Katalog menu');
+            };
+            $('axk-kelola').addEventListener('click', () => { if (currentVendorView) window.bukaKelolaUmkm(currentVendorView, 'menu'); });
+
+            window.renderDetailProducts = () => {
+                const wadah = $('detail-product-body');
+                if (!wadah || !currentVendorView) return;
+                const v = adminAllVendors.find(w => w.id === currentVendorView);
+                if (!v) return;
+                const semua = petaMenu().get(v.id) || [];
+                const kata = ($('search-menu-detail')?.value || '').toLowerCase().trim();
+                const daftar = semua
+                    .filter(p => (String(p.nama_menu || '') + ' ' + ukEtalase(p)).toLowerCase().includes(kata))
+                    .sort((a, b) => ukEtalase(a).localeCompare(ukEtalase(b), 'id') || (ukNomor(a) - ukNomor(b)) || String(a.nama_menu || '').localeCompare(String(b.nama_menu || ''), 'id'));
+                $('axk-sub').textContent = semua.length
+                    ? `${semua.length} menu · ${semua.filter(p => !punyaFoto(p)).length} tanpa foto · ${semua.filter(habisMenu).length} habis`
+                    : 'Belum ada menu';
+                window.__detailMenuIds = daftar.map(p => p.id);
+                if (!daftar.length) {
+                    wadah.innerHTML = `<div class="ax-kosong" style="grid-column:1/-1;">${semua.length ? 'Menu tidak ditemukan.' : 'Warung ini belum punya menu.<br>Tekan <b>Tambah menu / pasang foto</b> di atas.'}</div>`;
+                    return;
+                }
+                wadah.innerHTML = daftar.map((p, i) => {
+                    const foto = [p.foto_url, p.foto, p.image_url, p.gambar].find(urlAman) || '';
+                    const habis = habisMenu(p);
+                    const eks = p.is_exclusive === true;
+                    return `<div class="ax-menu${habis ? ' habis' : ''}">
+                        <button type="button" class="ax-menu-foto" aria-label="Ubah menu ${esc(p.nama_menu || '')}" onclick="window.apxEditMenu(${i})">
+                            ${foto ? `<img src="${esc(foto)}" alt="" loading="lazy" onerror="this.remove()">` : '<i class="ph-fill ph-camera-plus"></i><span class="ax-tanpa">Tanpa foto · ketuk</span>'}
+                            ${habis ? '<span class="ax-pill p-tutup ax-label">Habis</span>' : ''}
+                        </button>
+                        <div class="ax-menu-isi">
+                            <div class="ax-menu-nama">${esc(p.nama_menu || '(tanpa nama)')}</div>
+                            <div class="ax-menu-harga">${esc(ukRp(p.harga))}</div>
+                            <div class="ax-menu-kat">${esc(ukEtalase(p))}</div>
+                        </div>
+                        <div class="ax-menu-aksi">
+                            <button type="button" class="${habis ? 'stok-habis' : 'stok-ada'}" aria-label="Ubah stok" onclick="window.apxStokMenu(${i}, this)">${habis ? 'Habis' : 'Ada'}</button>
+                            <button type="button" aria-label="Ubah menu" onclick="window.apxEditMenu(${i})"><i class="ph-bold ph-pencil-simple"></i></button>
+                            <button type="button" class="${eks ? 'eks-on' : ''}" title="Exclusive" aria-label="${eks ? 'Lepas exclusive' : 'Jadikan exclusive'}" onclick="window.apxEksMenu(${i}, this)"><i class="ph-fill ph-diamond"></i></button>
+                            <button type="button" aria-label="Hapus menu" style="color:#B42318;" onclick="window.askDelete('products', window.__detailMenuIds[${i}])"><i class="ph-bold ph-trash"></i></button>
+                        </div>
+                    </div>`;
+                }).join('');
+            };
+            const menuDetail = (i) => adminAllProducts.find(x => x.id === (window.__detailMenuIds || [])[i]);
+            window.apxEditMenu = (i) => {
+                const p = menuDetail(i);
+                if (!p) return;
+                if (p.vendor_id && p.vendor_id === currentVendorView) {
+                    window.bukaKelolaUmkm(p.vendor_id, 'menu');
+                    window.ukBukaFormMenu(p.id);
+                    return;
+                }
+                // Menu lama tanpa ID warung: pakai formulir sederhana yang lama
+                window.openEditProduct(p.id, p.nama_menu || '', p.harga || '', p.category || '');
+            };
+            window.apxStokMenu = async (i, btn) => {
+                const p = menuDetail(i);
+                if (!p) return;
+                const jadiAda = habisMenu(p);
+                const data = jadiAda ? { is_available: true, is_sold_out: false } : { is_available: false, is_sold_out: true, is_flash_sale: false, is_promo: false };
+                if (btn) btn.disabled = true;
+                try {
+                    await updateDoc(doc(db, 'products', p.id), data);
+                    Object.assign(p, data);
+                    ukToast(jadiAda ? 'Menu tersedia lagi' : 'Menu ditandai habis');
+                } catch (e) {
+                    console.error(e);
+                    ukToast('Gagal mengubah stok', false);
+                }
+                window.renderDetailProducts();
+            };
+            window.apxEksMenu = async (i, btn) => {
+                const p = menuDetail(i);
+                if (!p) return;
+                const baru = p.is_exclusive !== true;
+                if (btn) btn.disabled = true;
+                try {
+                    await updateDoc(doc(db, 'products', p.id), { is_exclusive: baru });
+                    p.is_exclusive = baru;
+                    ukToast(baru ? 'Menu dijadikan exclusive' : 'Exclusive dilepas');
+                } catch (e) {
+                    console.error(e);
+                    ukToast('Gagal mengubah exclusive', false);
+                }
+                window.renderDetailProducts();
+            };
+
+            // ---------- PERLU DILENGKAPI ----------
+            let jenisLengkapi = 'kosong';
+            document.querySelectorAll('[data-axl]').forEach(b => b.addEventListener('click', () => { jenisLengkapi = b.dataset.axl; window.apxRenderLengkapi(); }));
+            window.apxRenderLengkapi = () => {
+                const wadah = $('axl-daftar');
+                if (!wadah) return;
+                const d = dataLengkapi();
+                const lengkap = d.ikut.length - d.kosong.length - d.foto.length;
+                const persen = d.ikut.length ? Math.round(lengkap * 100 / d.ikut.length) : 100;
+                $('axl-persen').textContent = persen + '%';
+                $('axl-bar').style.width = persen + '%';
+                $('axl-ket').textContent = `${lengkap} dari ${d.ikut.length} warung sudah punya menu lengkap dengan foto.`;
+                setBadge('axl-n-kosong', d.kosong.length);
+                setBadge('axl-n-foto', d.foto.length);
+                document.querySelectorAll('[data-axl]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.axl === jenisLengkapi)));
+                $('axl-info').textContent = jenisLengkapi === 'kosong'
+                    ? 'Warung ini belum bisa dipesan dari katalog karena belum punya menu. Ketuk Lengkapi untuk mengisi menunya, atau minta penjual mengirim daftar menu lewat WA.'
+                    : 'Menu tanpa foto kurang menarik di katalog. Ketuk Lengkapi, lalu ketuk menunya untuk memasang foto.';
+                window.apxSetSub('lengkapi', (d.kosong.length + d.foto.length) + ' warung perlu dilengkapi');
+                const list = jenisLengkapi === 'kosong' ? d.kosong : d.foto;
+                window.__lengkapiIds = list.map(x => x.v.id);
+                if (!list.length) {
+                    wadah.innerHTML = `<div class="ax-kosong">${jenisLengkapi === 'kosong' ? 'Semua warung sudah punya menu.' : 'Semua menu sudah ada fotonya.'}</div>`;
+                    return;
+                }
+                wadah.innerHTML = list.map((x, i) => {
+                    const nama = x.v.nama_warung || 'Tanpa nama';
+                    const umkm = x.v.is_admin_managed === true;
+                    const wa = nomorWA(x.v.no_wa);
+                    const pesan = jenisLengkapi === 'kosong'
+                        ? `Halo ${nama}, ini admin ProjekGo. Warung Anda belum punya menu di katalog, jadi pelanggan belum bisa memesan. Mohon isi menu lewat aplikasi Seller Projekgo, atau kirim daftar menu, harga, dan fotonya ke sini nanti admin bantu masukkan.`
+                        : `Halo ${nama}, ini admin ProjekGo. Ada ${x.t.length} menu di katalog yang belum ada fotonya. Boleh kirim foto menunya ke sini? Nanti admin bantu pasang supaya lebih menarik pembeli.`;
+                    const ket = jenisLengkapi === 'kosong' ? 'Belum ada menu' : `${x.t.length} dari ${x.m.length} menu belum ada foto`;
+                    const tombolWa = umkm
+                        ? '<button type="button" class="ax-btn baris" disabled>Dikelola admin</button>'
+                        : (wa.length >= 10
+                            ? `<a class="ax-btn baris wa" href="https://wa.me/${wa}?text=${encodeURIComponent(pesan)}" target="_blank" rel="noopener noreferrer"><i class="ph-fill ph-whatsapp-logo"></i> WA penjual</a>`
+                            : '<button type="button" class="ax-btn baris" disabled>WA belum ada</button>');
+                    return `<div class="ax-kartu">
+                        <div class="ax-kartu-tap" style="cursor:default;">
+                            ${avatarHtml(x.v)}
+                            <div class="ax-isi">
+                                <div class="ax-nama">${esc(nama)}</div>
+                                <div class="ax-ket">${esc(ket)}</div>
+                                <div class="ax-pills"><span class="ax-pill ${tutupWarung(x.v) ? 'p-tutup' : 'p-buka'}">${tutupWarung(x.v) ? 'TUTUP' : 'BUKA'}</span>${umkm ? '<span class="ax-pill p-umkm">UMKM</span>' : ''}</div>
+                            </div>
+                        </div>
+                        <div style="display:grid;grid-template-columns:1fr 1.3fr;gap:6px;padding:0 12px 12px;">
+                            ${tombolWa}
+                            <button type="button" class="ax-btn baris primer" onclick="window.bukaKelolaUmkm(window.__lengkapiIds[${i}], 'menu')"><i class="ph-bold ph-camera-plus"></i> Lengkapi</button>
+                        </div>
+                    </div>`;
+                }).join('');
+            };
+
+            // ---------- ULASAN ----------
+            const ulasanWarung = (v) => adminAllReviews.filter(r => !window.adalahSaran(r) && (r.vendor_id === v.id || (r.vendor_name && r.vendor_name === v.nama_warung)));
+            const waktuUlasan = (r) => waktuMs(r.timestamp) || Date.parse(r.date || '') || 0;
+            let revAktif = null;
+
+            window.renderReviewVendors = () => {
+                const wadah = $('review-vendor-body');
+                if (!wadah) return;
+                const kata = ($('ax-cari-ulasan')?.value || '').toLowerCase().trim();
+                const info = adminAllVendors.map(v => {
+                    const rs = ulasanWarung(v);
+                    const ok = rs.filter(r => r.status !== 'pending');
+                    const avg = ok.length ? ok.reduce((a, r) => a + (parseFloat(r.rating) || 0), 0) / ok.length : 0;
+                    return { v, n: rs.length, ok: ok.length, pending: rs.length - ok.length, avg, terbaru: Math.max(0, ...rs.map(waktuUlasan)) };
+                });
+                const nPending = info.reduce((a, x) => a + x.pending, 0);
+                setBadge('ax-tab-ulasan', nPending);
+                window.apxSetSub('reviews', nPending ? nPending + ' ulasan menunggu disetujui' : 'Semua ulasan sudah ditinjau');
+                // Warung dengan ulasan yang menunggu disetujui selalu paling atas
+                const tampil = info
+                    .filter(x => x.n > 0 && (x.v.nama_warung || '').toLowerCase().includes(kata))
+                    .sort((a, b) => (b.pending - a.pending) || (b.terbaru - a.terbaru) || (b.n - a.n));
+                const tanpa = info.filter(x => !x.n).length;
+                window.__revVendors = tampil.map(x => ({ id: x.v.id, nama: x.v.nama_warung }));
+                let html = tampil.map((x, i) => `<div class="ax-kartu"${x.pending ? ' style="border-color:#FCD34D;"' : ''}>
+                    <button type="button" class="ax-kartu-tap" onclick="window.openReviewDetail(window.__revVendors[${i}].id, window.__revVendors[${i}].nama)">
+                        ${avatarHtml(x.v)}
+                        <div class="ax-isi">
+                            <div class="ax-nama">${esc(x.v.nama_warung || '-')}</div>
+                            <div class="ax-ket"><span class="ax-rating"><i class="ph-fill ph-star"></i> ${x.ok ? x.avg.toFixed(1) : '-'}</span> · ${x.n} ulasan</div>
+                        </div>
+                        <div class="ax-kanan">${x.pending ? `<span class="ax-merah">${angka(x.pending)} baru</span>` : ''}<i class="ph-bold ph-caret-right ax-caret"></i></div>
+                    </button></div>`).join('');
+                if (!tampil.length) html = `<div class="ax-kosong">${kata ? 'Tidak ada warung yang cocok.' : 'Belum ada ulasan dari pelanggan.'}</div>`;
+                if (tanpa && !kata) html += `<p style="text-align:center;font-size:12px;color:var(--gray);margin:12px 0;">${tanpa} warung belum punya ulasan.</p>`;
+                wadah.innerHTML = html;
+            };
+
+            function renderDetailUlasan() {
+                const wadah = $('review-items-container');
+                if (!wadah || !revAktif) return;
+                const rs = ulasanWarung({ id: revAktif.id, nama_warung: revAktif.nama })
+                    .sort((a, b) => ((b.status === 'pending') - (a.status === 'pending')) || (waktuUlasan(b) - waktuUlasan(a)));
+                const ok = rs.filter(r => r.status !== 'pending');
+                const pending = rs.length - ok.length;
+                $('rev-detail-avg-rating').textContent = ok.length ? (ok.reduce((a, r) => a + (parseFloat(r.rating) || 0), 0) / ok.length).toFixed(1) : '0.0';
+                $('ax-rev-sub').textContent = `· ${rs.length} ulasan${pending ? ', ' + pending + ' menunggu' : ''}`;
+                window.__revItemIds = rs.map(r => r.id);
+                if (!rs.length) { wadah.innerHTML = '<div class="ax-kosong">Belum ada ulasan untuk warung ini.</div>'; return; }
+                wadah.innerHTML = rs.map((r, i) => {
+                    const tunggu = r.status === 'pending';
+                    const nilai = Math.max(0, Math.min(5, Math.floor(parseFloat(r.rating) || 0)));
+                    const t = waktuUlasan(r);
+                    return `<div class="ax-ulasan${tunggu ? ' menunggu' : ''}">
+                        <div class="ax-ul-atas"><span class="ax-ul-nama">${esc(r.user || r.user_name || 'Anonim')}</span><span class="ax-ul-tgl">${esc(t ? tgl(t) : (r.date || '-'))}</span></div>
+                        <div class="ax-bintang" aria-label="${nilai} dari 5 bintang">${'★'.repeat(nilai)}${'☆'.repeat(5 - nilai)}</div>
+                        <div class="ax-pills"><span class="ax-pill ${tunggu ? 'p-andalan' : 'p-buka'}">${tunggu ? 'Menunggu disetujui' : 'Sudah tampil di aplikasi'}</span></div>
+                        <div class="ax-ul-teks">${esc(r.text || r.comment || 'Tidak ada komentar.')}</div>
+                        <div class="ax-ul-aksi">
+                            ${tunggu ? `<button type="button" class="ax-btn baris hijau" onclick="window.apxSetujuiUlasan(${i}, this)"><i class="ph-bold ph-check"></i> Setujui</button>` : ''}
+                            <button type="button" class="ax-btn baris bahaya" onclick="window.apxHapusUlasan(${i}, this)"><i class="ph-bold ph-trash"></i> Hapus</button>
+                        </div>
+                    </div>`;
+                }).join('');
+            }
+            function tutupDetailUlasan() {
+                revAktif = null;
+                $('review-vendor-list').style.display = 'block';
+                $('review-detail-view').style.display = 'none';
+                window.renderReviewVendors();
+            }
+            window.showReviewList = () => { if (!window.apxTutupSub('ulasan')) tutupDetailUlasan(); };
+            window.openReviewDetail = (vendorId, vendorName) => {
+                const v = adminAllVendors.find(w => w.id === vendorId) || { id: vendorId, nama_warung: vendorName };
+                revAktif = { id: vendorId, nama: vendorName };
+                $('review-vendor-list').style.display = 'none';
+                $('review-detail-view').style.display = 'block';
+                $('rev-detail-vendor-name').textContent = vendorName || '-';
+                isiAvatar($('ax-rev-av'), v);
+                renderDetailUlasan();
+                if (!window.apxSubAktif('ulasan')) {
+                    window.scrollTo(0, 0);
+                    window.apxBukaSub('ulasan', vendorName || 'Ulasan warung', tutupDetailUlasan, 'Ulasan warung');
+                }
+            };
+            const ulasanKe = (i) => adminAllReviews.find(x => x.id === (window.__revItemIds || [])[i]);
+            window.apxSetujuiUlasan = async (i, btn) => {
+                const r = ulasanKe(i);
+                if (!r) return;
+                btn.disabled = true;
+                try {
+                    await updateDoc(doc(db, 'reviews', r.id), { status: 'approved' });
+                    r.status = 'approved';
+                    ukToast('Ulasan disetujui, sekarang tampil di aplikasi');
+                } catch (e) {
+                    console.error(e);
+                    ukToast('Gagal menyetujui ulasan', false);
+                    btn.disabled = false;
+                    return;
+                }
+                renderDetailUlasan();
+                window.renderReviewVendors();
+            };
+            window.apxHapusUlasan = async (i, btn) => {
+                if (!duaKetuk(btn, 'Ketuk lagi untuk hapus')) return;
+                const r = ulasanKe(i);
+                if (!r) return;
+                btn.disabled = true;
+                try {
+                    await deleteDoc(doc(db, 'reviews', r.id));
+                    adminAllReviews = adminAllReviews.filter(x => x.id !== r.id);
+                    ukToast('Ulasan dihapus');
+                } catch (e) {
+                    console.error(e);
+                    ukToast('Gagal menghapus ulasan', false);
+                    btn.disabled = false;
+                    return;
+                }
+                renderDetailUlasan();
+                window.renderReviewVendors();
+            };
+            const switchTabAsli = window.switchReviewTab;
+            window.switchReviewTab = (tab, el) => {
+                if (tab !== 'mitra' && window.apxSubAktif('ulasan')) window.apxTutupSub('ulasan');
+                switchTabAsli(tab, el);
+            };
+            document.querySelectorAll('#page-reviews .capsule-tab').forEach(t => t.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); t.click(); } }));
+
+            // ---------- PENDAFTARAN SELLER ----------
+            let tabDaftar = 'menunggu';
+            document.querySelectorAll('[data-axp]').forEach(b => b.addEventListener('click', () => { tabDaftar = b.dataset.axp; window.renderPengajuanMitra(); }));
+            window.renderPengajuanMitra = () => {
+                const wadah = $('pengajuan-list-body');
+                if (!wadah) return;
+                const kata = ($('search-pengajuan')?.value || '').toLowerCase().trim();
+                const waktuP = (p) => waktuMs(p.tanggal_pengajuan) || waktuMs(p.created_at);
+                const menunggu = adminAllPengajuan.filter(p => p.status !== 'terdaftar');
+                const acc = adminAllPengajuan.filter(p => p.status === 'terdaftar');
+                setBadge('axp-n-menunggu', menunggu.length);
+                $('axp-n-acc').textContent = acc.length;
+                document.querySelectorAll('[data-axp]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.axp === tabDaftar)));
+                window.apxSetSub('pendaftaran', menunggu.length ? menunggu.length + ' menunggu di-ACC' : 'Tidak ada yang menunggu');
+                const daftar = (tabDaftar === 'menunggu' ? menunggu : acc)
+                    .filter(p => `${p.nama_pemilik || ''} ${p.nama_warung || ''} ${p.no_wa || ''} ${p.email || ''}`.toLowerCase().includes(kata))
+                    .sort((a, b) => waktuP(b) - waktuP(a));
+                window.__daftarIds = daftar.map(p => p.id);
+                if (!daftar.length) {
+                    wadah.innerHTML = `<div class="ax-kosong">${kata ? 'Tidak ada yang cocok.' : (tabDaftar === 'menunggu' ? 'Tidak ada pendaftaran yang menunggu.' : 'Belum ada pendaftaran yang di-ACC.')}</div>`;
+                    return;
+                }
+                // Bantu cegah warung double: WA / Gmail pendaftar sudah dipakai warung lain?
+                const petaWA = new Map(), petaEm = new Map();
+                adminAllVendors.forEach(v => {
+                    const w = nomorWA(v.no_wa); if (w.length >= 10 && !petaWA.has(w)) petaWA.set(w, v);
+                    const e = String(v.email || '').toLowerCase(); if (e.includes('@') && !petaEm.has(e)) petaEm.set(e, v);
+                });
+                wadah.innerHTML = daftar.map((p, i) => {
+                    const sudah = p.status === 'terdaftar';
+                    const tipe = String(p.tipe_pengajuan || 'Baru').toLowerCase();
+                    const cabang = tipe === 'cabang' || tipe === 'cabang baru';
+                    const wa = nomorWA(p.no_wa);
+                    const em = String(p.email || p.email_terdaftar || '');
+                    let peringatan = '';
+                    if (!sudah && !cabang) {
+                        const vw = petaWA.get(wa), ve = petaEm.get(em.toLowerCase());
+                        const sama = [vw && ('WA sama dengan ' + (vw.nama_warung || vw.id)), ve && ('Gmail sama dengan ' + (ve.nama_warung || ve.id))].filter(Boolean);
+                        if (sama.length) peringatan += `<div class="ax-double-ket">Kemungkinan double: ${esc(sama.join(' · '))}</div>`;
+                    }
+                    if (!sudah && /^(projekbisa01@gmail\.com|admin@projekgo\.id)$/i.test(em)) peringatan += '<div class="ax-double-ket">Gmail ini email admin. Jangan di-ACC.</div>';
+                    const t = waktuP(p);
+                    const tombolWa = wa.length >= 10
+                        ? `<a class="ax-btn wa" href="https://wa.me/${wa}" target="_blank" rel="noopener noreferrer"><i class="ph-fill ph-whatsapp-logo"></i>WA</a>`
+                        : '<button type="button" class="ax-btn" disabled><i class="ph ph-whatsapp-logo"></i>WA -</button>';
+                    return `<div class="ax-kartu">
+                        <div class="ax-kartu-tap" style="cursor:default;align-items:flex-start;">
+                            ${avatarHtml({ id: p.id, nama_warung: p.nama_warung })}
+                            <div class="ax-isi">
+                                <div class="ax-nama">${esc(p.nama_warung || 'Tanpa nama')}</div>
+                                <div class="ax-pills">${sudah ? '<span class="ax-pill p-buka">Sudah di-ACC</span>' : '<span class="ax-pill p-andalan">Menunggu</span>'}${cabang ? '<span class="ax-pill p-cabang">Cabang baru</span>' : ''}</div>
+                                <div class="ax-baris"><i class="ph-fill ph-user"></i><span>${esc(p.nama_pemilik || '-')}</span></div>
+                                <div class="ax-baris"><i class="ph-fill ph-map-pin"></i><span>${esc(p.alamat || '-')}</span></div>
+                                <div class="ax-baris"><i class="ph-fill ph-phone"></i><span>${esc(p.no_wa || '-')}</span></div>
+                                <div class="ax-baris"><i class="ph-fill ph-envelope-simple"></i><span>${esc(em || 'Gmail belum ada')}</span></div>
+                                <div class="ax-baris"><i class="ph-fill ph-calendar-blank"></i><span>Daftar ${esc(tgl(t))}</span></div>
+                                ${peringatan}
+                            </div>
+                        </div>
+                        <div class="ax-aksi" style="padding:0 12px 12px;margin-top:0;grid-template-columns:${sudah ? '1fr 1fr' : '1fr 1fr 1.6fr'};">
+                            ${tombolWa}
+                            <button type="button" class="ax-btn bahaya" onclick="window.askDelete('pengajuan_mitra', window.__daftarIds[${i}])"><i class="ph-bold ph-trash"></i>Hapus</button>
+                            ${sudah ? '' : `<button type="button" class="ax-btn hijau" onclick="window.accPengajuan(window.__daftarIds[${i}])"><i class="ph-bold ph-check"></i>ACC pendaftaran</button>`}
+                        </div>
+                    </div>`;
+                }).join('');
+            };
+
+            // ---------- BUKU MENU UMKM ----------
+            window.renderWarungAdminList = () => {
+                const wadah = $('umkm-list-body');
+                if (!wadah) return;
+                const kata = ($('search-umkm')?.value || '').toLowerCase().trim();
+                const semua = adminAllVendors.filter(v => v.is_admin_managed === true);
+                const daftar = semua.filter(v => `${v.nama_warung || ''} ${v.alamat_warung || ''}`.toLowerCase().includes(kata));
+                window.apxSetSub('umkm', semua.length + ' warung UMKM');
+                window.__umkmIds = daftar.map(v => v.id);
+                if (!daftar.length) {
+                    wadah.innerHTML = `<div class="ax-kosong">${kata ? 'Tidak ada UMKM yang cocok.' : 'Belum ada data UMKM.<br>Tekan tombol + untuk menambah.'}</div>`;
+                    return;
+                }
+                const peta = petaMenu();
+                wadah.innerHTML = daftar.map((v, i) => {
+                    const buka = String(v.status || 'TUTUP').toUpperCase() === 'BUKA';
+                    const m = peta.get(v.id) || [];
+                    const ID = `window.__umkmIds[${i}]`;
+                    return `<div class="ax-kartu">
+                        <button type="button" class="ax-kartu-tap" onclick="window.bukaKelolaUmkm(${ID}, 'menu')">
+                            ${avatarHtml(v)}
+                            <div class="ax-isi">
+                                <div class="ax-nama">${esc(v.nama_warung || 'Tanpa nama')}</div>
+                                <div class="ax-pills"><span class="ax-pill ${buka ? 'p-buka' : 'p-tutup'}">${buka ? 'BUKA' : 'TUTUP'}</span><span class="ax-pill p-abu">${m.length} menu</span>${m.length && m.some(p => !punyaFoto(p)) ? '<span class="ax-pill p-andalan">Ada menu tanpa foto</span>' : ''}</div>
+                                <div class="ax-ket">${esc(jmTeksHariIni(v))}${v.alamat_warung ? ' · ' + esc(v.alamat_warung) : ''}</div>
+                            </div>
+                            <i class="ph-bold ph-caret-right ax-caret"></i>
+                        </button>
+                        <div class="ax-aksi" style="padding:0 12px 12px;margin-top:0;">
+                            <button type="button" class="ax-btn" onclick="window.bukaKelolaUmkm(${ID}, 'menu')"><i class="ph-bold ph-bowl-food"></i>Menu</button>
+                            <button type="button" class="ax-btn" onclick="window.bukaKelolaUmkm(${ID}, 'jam')"><i class="ph-bold ph-clock"></i>Jam buka</button>
+                            <button type="button" class="ax-btn" onclick="window.bukaKelolaUmkm(${ID}, 'profil')"><i class="ph-bold ph-storefront"></i>Profil &amp; foto</button>
+                            <button type="button" class="ax-btn bahaya" onclick="window.askDelete('vendors', ${ID})"><i class="ph-bold ph-trash"></i>Hapus</button>
+                        </div>
+                    </div>`;
+                }).join('');
+            };
+
+            // ---------- PELANGGAN ----------
+            let urutPelanggan = 'pesan';
+            let batasPelanggan = 200;
+            document.querySelectorAll('[data-axu]').forEach(b => b.addEventListener('click', () => {
+                urutPelanggan = b.dataset.axu;
+                batasPelanggan = 200;
+                document.querySelectorAll('[data-axu]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+                window.renderPelanggan();
+            }));
+            window.renderPelanggan = () => {
+                const wadah = $('pl-daftar');
+                if (!wadah) return;
+                const nPesan = (u) => Number(u.jumlah_pesan) || 0;
+                const gabung = (u) => Number(u.joinedAt) || 0;
+                const semua = adminAllPelanggan;
+                $('axu-total').textContent = semua.length;
+                $('axu-pesan').textContent = semua.filter(u => nPesan(u) > 0).length;
+                $('axu-blokir').textContent = semua.filter(u => u.diblokir === true).length;
+                window.apxSetSub('pelanggan', semua.length + ' akun pelanggan');
+                const kata = ($('pl-cari-pelanggan').value || '').toLowerCase().trim();
+                let daftar = semua.filter(u => !kata || [u.name, u.phone, u.email].some(x => String(x || '').toLowerCase().includes(kata)));
+                if (urutPelanggan === 'belum') daftar = daftar.filter(u => !nPesan(u));
+                if (urutPelanggan === 'blokir') daftar = daftar.filter(u => u.diblokir === true);
+                daftar = daftar.slice().sort(urutPelanggan === 'pesan' ? ((a, b) => (nPesan(b) - nPesan(a)) || (gabung(b) - gabung(a))) : ((a, b) => gabung(b) - gabung(a)));
+                wadah.textContent = '';
+                if (!daftar.length) { wadah.appendChild(pgEl('div', { class: 'ax-kosong', text: kata ? 'Tidak ada yang cocok.' : 'Belum ada pelanggan di daftar ini.' })); return; }
+                daftar.slice(0, batasPelanggan).forEach((u, idx) => {
+                    const blokir = u.diblokir === true;
+                    const atas = pgEl('div', { class: 'ax-kartu-tap', style: 'cursor:default;' });
+                    if (urutPelanggan === 'pesan' && !kata) atas.appendChild(pgEl('span', { class: 'ax-rank', text: String(idx + 1) }));
+                    atas.appendChild(avatarEl(u.name || u.email, u.id));
+                    atas.appendChild(pgEl('div', { class: 'ax-isi' }, [
+                        pgEl('div', { class: 'ax-nama', text: u.name || 'Tanpa nama' }),
+                        pgEl('div', { class: 'ax-pills' }, [pgEl('span', { class: 'ax-pill ' + (blokir ? 'p-tutup' : 'p-buka'), text: blokir ? 'Diblokir' : 'Aktif' })]),
+                        pgEl('div', { class: 'ax-ket', text: [u.phone || 'WA belum ada', u.email || ''].filter(Boolean).join(' · ') }),
+                        pgEl('div', { class: 'ax-ket', text: 'Bergabung ' + pgWaktu(u.joinedAt) })
+                    ]));
+                    atas.appendChild(pgEl('div', { class: 'ax-angka' }, [pgEl('b', { text: String(nPesan(u)) }), pgEl('span', { text: 'pesanan' })]));
+                    const noWa = pgNomorWA(u.phone);
+                    const wa = pgEl('a', { class: 'ax-btn baris wa', href: noWa ? 'https://wa.me/' + noWa : '#', target: '_blank', rel: 'noopener noreferrer', text: 'WA' });
+                    if (!noWa) wa.addEventListener('click', e => { e.preventDefault(); alert('Nomor WA pelanggan belum tercatat.'); });
+                    const tombol = pgEl('button', { type: 'button', class: 'ax-btn baris' + (blokir ? '' : ' bahaya'), text: blokir ? 'Buka blokir' : 'Blokir' });
+                    pgDuaKali(tombol, blokir ? 'Yakin buka?' : 'Yakin blokir?', async () => {
+                        await updateDoc(doc(db, "users", u.id), { diblokir: !blokir, diblokir_at: Date.now() });
+                        u.diblokir = !blokir;
+                        window.renderPelanggan();
+                    });
+                    wadah.appendChild(pgEl('div', { class: 'ax-kartu' }, [atas, pgEl('div', { style: 'display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 12px 12px;' }, [wa, tombol])]));
+                });
+                if (daftar.length > batasPelanggan) {
+                    const lagi = pgEl('button', { type: 'button', class: 'ax-btn baris', style: 'width:100%;', text: 'Tampilkan lebih banyak (' + (daftar.length - batasPelanggan) + ' lagi)' });
+                    lagi.addEventListener('click', () => { batasPelanggan += 200; window.renderPelanggan(); });
+                    wadah.appendChild(lagi);
+                }
+            };
+
+            segarkanBilah();
+        })();
         // ================= TAMPILAN SEDERHANA & ANGKA MERAH (31 Okt 2026) =================
         // Semua angka dihitung dari data yang SUDAH dimuat halaman ini (0 read tambahan).
         (function () {
@@ -6298,11 +7379,11 @@
             let apFilter = 'semua';
             const tutup = (v) => String(v.status || 'BUKA').toUpperCase() === 'TUTUP';
             const punyaMenu = (v) => adminAllProducts.some(p => p.vendor_id === v.id || (!p.vendor_id && p.vendor_name && p.vendor_name === v.nama_warung));
-            window.apCocokFilter = (v) => apFilter === 'semua' || (apFilter === 'buka' && !tutup(v)) || (apFilter === 'tutup' && tutup(v)) || (apFilter === 'kosong' && !punyaMenu(v));
+            window.apCocokFilter = (v) => apFilter === 'semua' || (apFilter === 'buka' && !tutup(v)) || (apFilter === 'tutup' && tutup(v)) || (apFilter === 'kosong' && !punyaMenu(v)) || (apFilter === 'double' && typeof window.apAdalahDouble === 'function' && window.apAdalahDouble(v));
 
             function setAngka(id, n, sembunyiNol, kecil) {
                 const el = $(id); if (!el) return;
-                el.textContent = kecil ? (n > 9 ? '9+' : String(n)) : (n > 99 ? '99+' : String(n));
+                el.textContent = n > 99 ? '99+' : String(n);   // (8 Des 2026) angka pasti: 1 ya tertulis 1
                 if (sembunyiNol) el.hidden = !n;
             }
             // Angka merah hanya menghitung data yang masuk SETELAH halamannya terakhir dibuka
@@ -6361,6 +7442,7 @@
                 setAngka('ap-f-semua', adminAllVendors.length, false);
                 setAngka('ap-f-buka', adminAllVendors.filter(v => !tutup(v)).length, false);
                 setAngka('ap-f-tutup', adminAllVendors.filter(tutup).length, false);
+                try { if (typeof window.apxLencana === 'function') window.apxLencana(); } catch (e) { console.warn('Angka Beranda:', e); }
                 // Angka untuk menu Katalog di aplikasi admin (kalau halaman ini dibuka dari dalam admin)
                 const untukAdmin = totalBaru;
                 if (untukAdmin !== terakhirKirim) { terakhirKirim = untukAdmin; kirimKeAdmin(untukAdmin); }
