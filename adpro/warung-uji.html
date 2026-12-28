@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title>ACC Warung Uji - ProjekGo</title>
+<!-- (25 Des 2026) Tambahan: kartu "Aktifkan dari daftar Gmail tester" (tanpa formulir, tanpa menunggu ACC). -->
 <!-- (8 Des 2026) Halaman khusus admin: ACC massal pendaftar penguji Play Store sebagai WARUNG UJI.
      File terpisah: ADPRO & Admin Dispatch tidak diubah. Rules Firestore tidak diubah
      (membuat warung/menu & mengubah pengajuan memang hanya boleh admin). -->
@@ -39,6 +40,9 @@
   .berhasil { border:1.5px solid #BBE5C6; background:#EAF7EE; color:#1E7A34; border-radius:12px; padding:12px; margin-top:12px; white-space:pre-wrap; }
   .tersembunyi { display:none !important; }
   .daftar-nama { font-size:13px; margin:6px 0; max-height:220px; overflow:auto; }
+  /* (25 Des 2026) kotak daftar Gmail tester */
+  textarea#g-daftar { width:100%; border:1.5px solid var(--garis); border-radius:10px; padding:10px 12px; font-size:14px; font-family:ui-monospace, Menlo, Consolas, monospace; background:#fff; color:var(--teks); resize:vertical; min-height:120px; }
+  .l-merah { background:#FDECEC; color:#B42318; }
 </style>
 </head>
 <body>
@@ -104,6 +108,19 @@
         </div>
       </div>
       <div id="hasil" class="berhasil tersembunyi"></div>
+    </div>
+
+    <!-- (25 Des 2026) Aktifkan dari daftar Gmail tester: tanpa formulir, tanpa menunggu ACC -->
+    <div class="kartu">
+      <h2>Aktifkan dari daftar Gmail tester</h2>
+      <p class="kecil">Tempel daftar Gmail dari penyedia jasa uji, satu per baris (boleh juga dipisah koma). Setelah dibuat, tester cukup <b>"Masuk dengan Google"</b> di aplikasi Seller Projekgo dan langsung masuk. Warungnya otomatis bertanda uji dan <b>tersembunyi dari pelanggan</b>.</p>
+      <label class="judul" for="g-daftar">Daftar Gmail tester</label>
+      <textarea id="g-daftar" rows="6" placeholder="tester01@gmail.com&#10;tester02@gmail.com" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+      <p class="kecil" style="margin:6px 0 0;">Foto menu uji memakai pilihan foto di kartu atas (kalau diisi).</p>
+      <div class="aksi"><button type="button" class="b-biasa" id="g-periksa" style="flex:1;">Periksa daftar</button></div>
+      <div id="g-hasil" class="tersembunyi" style="margin-top:10px;"></div>
+      <div class="aksi tersembunyi" id="g-aksi"><button type="button" class="b-utama" id="g-buat" disabled>Buat 0 warung uji</button></div>
+      <div id="g-selesai" class="berhasil tersembunyi"></div>
     </div>
 
     <div class="kartu">
@@ -338,6 +355,149 @@
     if (berhasil.length) pesan += '\n\n' + berhasil.map(s => '✓ ' + s).join('\n');
     if (gagal.length) pesan += `\n\n${gagal.length} gagal:\n` + gagal.map(s => '✗ ' + s).join('\n');
     $('hasil').textContent = pesan; tampil($('hasil'), true);
+    await muatSemua();
+  };
+
+  // ---------- (25 Des 2026) aktifkan dari daftar Gmail tester ----------
+  // Membuat warung uji langsung dari Gmail tester (sama seperti "Tambah Mitra" di ADPRO yang hanya
+  // butuh Gmail pemilik), ditambah penanda uji. Teks yang ditempel diperlakukan sebagai data biasa:
+  // hanya ditampilkan lewat textContent, dan hanya alamat email sah yang diproses.
+  const BATAS_GMAIL = 100;
+  let rencanaGmail = [];   // [{ gmail, status: 'siap' | 'lewati' | 'tolak', ket, pengajuan }]
+
+  const bersihkanEmail = (s) => s.trim().toLowerCase().replace(/^mailto:/, '').replace(/^[<("'\[]+/, '').replace(/[>)"'\].]+$/, '');
+
+  $('g-daftar').oninput = () => {
+    rencanaGmail = [];
+    tampil($('g-hasil'), false); tampil($('g-aksi'), false);
+  };
+
+  $('g-periksa').onclick = async () => {
+    if (sedangProses) return;
+    const semua = $('g-daftar').value.split(/[\s,;]+/).map(bersihkanEmail).filter(Boolean);
+    if (!semua.length) { alert('Tempel daftar Gmail tester dulu.'); return; }
+    if (semua.length > BATAS_GMAIL) { alert(`Maksimal ${BATAS_GMAIL} email sekali proses. Bagi menjadi beberapa kali.`); return; }
+    tampil($('g-selesai'), false);
+    $('g-periksa').disabled = true; $('g-periksa').textContent = 'Memeriksa…';
+    const dilihat = new Set();
+    rencanaGmail = [];
+    try {
+      for (const g of semua) {
+        if (dilihat.has(g)) continue;        // email ganda di daftar cukup sekali
+        dilihat.add(g);
+        if (g.length > 120 || !/^[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/.test(g)) { rencanaGmail.push({ gmail: g, status: 'tolak', ket: 'Bukan alamat email' }); continue; }
+        if (EMAIL_ADMIN.includes(g)) { rencanaGmail.push({ gmail: g, status: 'tolak', ket: 'Gmail admin, ditolak' }); continue; }
+        const sv = await getDocs(query(collection(db, 'vendors'), where('email', '==', g)));
+        if (!sv.empty) {
+          const v = sv.docs[0].data();
+          rencanaGmail.push({ gmail: g, status: 'lewati', ket: v.uji === true ? 'Sudah jadi warung uji' : 'Sudah punya warung asli, dilewati' });
+          continue;
+        }
+        // Kalau tester ini sudah sempat mengisi formulir, datanya dipakai dan formulirnya ikut ditandai terdaftar
+        const p = pengajuan.find(x => String(x.email || '').trim().toLowerCase() === g) || null;
+        rencanaGmail.push({ gmail: g, status: 'siap', pengajuan: p,
+          ket: p ? 'Siap dibuat (pakai data formulirnya)' : (/@gmail\.com$/.test(g) ? 'Siap dibuat' : 'Siap dibuat (bukan @gmail.com)') });
+      }
+    } catch (e) {
+      alert('Gagal memeriksa: ' + e.message);
+      rencanaGmail = [];
+    }
+    $('g-periksa').disabled = false; $('g-periksa').textContent = 'Periksa daftar';
+    gambarRencana();
+  };
+
+  function gambarRencana() {
+    const w = $('g-hasil'); w.textContent = '';
+    const siap = rencanaGmail.filter(r => r.status === 'siap').length;
+    w.appendChild(el('p', 'kecil', `${rencanaGmail.length} email diperiksa: ${siap} siap dibuat, ${rencanaGmail.length - siap} dilewati / ditolak.`));
+    rencanaGmail.forEach(r => {
+      const b = el('div', 'baris');
+      b.style.cursor = 'default'; b.style.alignItems = 'center';
+      const s = el('span', null, r.gmail);
+      s.style.flex = '1'; s.style.overflowWrap = 'anywhere'; s.style.fontSize = '13.5px';
+      b.append(s, el('span', 'label ' + (r.status === 'siap' ? 'l-hijau' : r.status === 'lewati' ? 'l-kuning' : 'l-merah'), r.ket));
+      w.appendChild(b);
+    });
+    tampil(w, rencanaGmail.length > 0);
+    tampil($('g-aksi'), siap > 0);
+    const tb = $('g-buat');
+    tb.dataset.yakin = ''; clearTimeout(tb._t);
+    tb.disabled = siap === 0 || sedangProses;
+    tb.textContent = `Buat ${siap} warung uji`;
+  }
+
+  $('g-buat').onclick = async () => {
+    const siap = rencanaGmail.filter(r => r.status === 'siap');
+    if (!siap.length || sedangProses) return;
+    const tb = $('g-buat');
+    // Ketuk dua kali (pengganti confirm(), yang diblokir di sebagian HP / di dalam ADPRO)
+    if (tb.dataset.yakin !== '1') {
+      tb.dataset.yakin = '1';
+      tb.textContent = `Yakin? Ketuk lagi untuk membuat ${siap.length} warung uji`;
+      clearTimeout(tb._t);
+      tb._t = setTimeout(gambarRencana, 5000);
+      return;
+    }
+    tb.dataset.yakin = ''; clearTimeout(tb._t);
+    sedangProses = true;
+    tb.disabled = true; tb.textContent = 'Memproses…';
+    $('g-periksa').disabled = true; $('tombol-acc').disabled = true;
+    const berhasil = [], gagal = [];
+    let fotoUrl = null, sudahCobaFoto = false;
+    let nomor = warungUji.length;
+
+    for (const r of siap) {
+      nomor++;
+      const p = r.pengajuan;
+      const nama = potong(p && p.nama_warung ? p.nama_warung : `TES Warung ${String(nomor).padStart(2, '0')}`, 100);
+      try {
+        // Periksa ulang tepat sebelum membuat, supaya tidak dobel kalau dibuat dari 2 HP bersamaan
+        const cek = await getDocs(query(collection(db, 'vendors'), where('email', '==', r.gmail)));
+        if (!cek.empty) throw new Error('Gmail ini sudah punya warung');
+        const vRef = doc(collection(db, 'vendors'));
+        if (!sudahCobaFoto) { sudahCobaFoto = true; fotoUrl = await unggahFotoSekali(vRef.id); }
+        const kini = new Date().toISOString();
+        const b = writeBatch(db);
+        b.set(vRef, {
+          id: vRef.id,
+          email: r.gmail,
+          nama_warung: nama,
+          kategori_utama: [],
+          alamat_warung: potong(p && p.alamat ? p.alamat : '-', 300),
+          status: 'BUKA',
+          is_andalan: false,
+          role: 'vendor',
+          nama_pemilik: potong(p && p.nama_pemilik ? p.nama_pemilik : 'Penguji', 100),
+          no_wa: potong(p && p.no_wa ? p.no_wa : '', 20),
+          is_approved: true,
+          created_at: kini,
+          uji: true
+        });
+        const mRef = doc(collection(db, 'products'));
+        const menu = {
+          id: mRef.id, vendor_id: vRef.id, vendor_name: nama, nama_menu: NAMA_MENU_UJI,
+          category: 'Lainnya', harga: 1000, is_promo: false, is_flash_sale: false,
+          is_available: true, created_at: kini
+        };
+        if (fotoUrl) menu.foto_url = fotoUrl;
+        b.set(mRef, menu);
+        if (p) b.update(doc(db, 'pengajuan_mitra', p.id), { status: 'terdaftar', vendor_id: vRef.id });
+        await b.commit();   // warung, menu, dan formulir tersimpan bersamaan, atau tidak sama sekali
+        berhasil.push(`${nama} (${r.gmail})`);
+      } catch (e) {
+        gagal.push(`${r.gmail}: ${e.message}`);
+      }
+    }
+
+    sedangProses = false;
+    $('g-periksa').disabled = false;
+    let pesan = `${berhasil.length} warung uji berhasil dibuat. Tester cukup "Masuk dengan Google" di aplikasi Seller Projekgo memakai Gmail tersebut.`;
+    if (berhasil.length) pesan += '\n\n' + berhasil.map(s => '✓ ' + s).join('\n');
+    if (gagal.length) pesan += `\n\n${gagal.length} gagal:\n` + gagal.map(s => '✗ ' + s).join('\n');
+    $('g-selesai').textContent = pesan; tampil($('g-selesai'), true);
+    rencanaGmail = [];
+    tampil($('g-hasil'), false); tampil($('g-aksi'), false);
+    if (!gagal.length) $('g-daftar').value = '';
     await muatSemua();
   };
 
