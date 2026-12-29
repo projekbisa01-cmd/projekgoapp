@@ -4196,7 +4196,7 @@ body.gm-terkunci { overflow: hidden; }
                         if (!sah(lat, lng)) return null;
                         const m = json('pg_lok_meta');
                         const cocok = m && Math.abs(m.lat - lat) < 1e-6 && Math.abs(m.lng - lng) < 1e-6;
-                        return { lat, lng, alamat: ls('user_address') || '', acc: cocok ? Number(m.acc) || 0 : 0, at: cocok ? Number(m.at) || 0 : 0, sumber: cocok && m.sumber === 'pilih' ? 'pilih' : (cocok ? 'gps' : 'lama') };
+                        return { lat, lng, alamat: ls('user_address') || '', acc: cocok ? Number(m.acc) || 0 : 0, at: cocok ? Number(m.at) || 0 : 0, sumber: cocok && m.sumber === 'pilih' ? 'pilih' : (cocok ? 'gps' : 'lama'), hp: cocok && m.hp ? m.hp : null };
                     };
                     const simpan = (lat, lng, alamat, acc, sumber) => {
                         lat = Number(lat); lng = Number(lng);
@@ -4204,7 +4204,7 @@ body.gm-terkunci { overflow: hidden; }
                         tulis('user_lat', String(lat)); tulis('user_lng', String(lng));
                         tulis('user_maps', 'https://www.google.com/maps?q=' + lat + ',' + lng);
                         tulis('user_address', String(alamat || ''));
-                        tulis('pg_lok_meta', JSON.stringify({ lat, lng, acc: Math.round(Number(acc) || 0), at: Date.now(), sumber: sumber === 'pilih' ? 'pilih' : 'gps' }));
+                        tulis('pg_lok_meta', JSON.stringify({ lat, lng, acc: Math.round(Number(acc) || 0), at: Date.now(), sumber: sumber === 'pilih' ? 'pilih' : 'gps', hp: gpsTerakhir() }));   // hp = posisi HP saat disimpan (29 Des 2026)
                     };
                     // Posisi HP terakhir (GPS asli, tidak ikut berubah saat pelanggan memilih alamat lain)
                     const gpsTerakhir = () => { const g = json('pg_gps'); return g && sah(Number(g.lat), Number(g.lng)) ? { lat: Number(g.lat), lng: Number(g.lng), acc: Number(g.acc) || 0, at: Number(g.at) || 0 } : null; };
@@ -4281,7 +4281,31 @@ body.gm-terkunci { overflow: hidden; }
                         janjiSegar.then(lepas, lepas);
                         return janjiSegar;
                     };
-                    return { baca, simpan, gps, gpsTerakhir, posisi, alamat, segarkan, jarakM };
+                    // (29 Des 2026) Segarkan hanya bila perlu. Alamat yang dipilih pelanggan dihormati selama ia masih di sekitar situ;
+                    // kalau HP sudah pindah > 300 m (mis. dari Sempor ke Gombong) atau sudah 30 menit, lokasi default ikut posisi sekarang.
+                    const segarkanBila = async () => {
+                        const l = baca();
+                        if (!l) return segarkan();
+                        const umur = Date.now() - l.at;
+                        if (l.sumber !== 'pilih') return (umur > 60000 || !l.acc || l.acc > 50) ? segarkan() : l;
+                        if (umur > 1800000) return segarkan();
+                        if (umur < 60000) return l;
+                        const g = await gps();
+                        return l.hp && jarakM(l.hp, g) > 300 ? segarkan() : l;
+                    };
+                    // Aplikasi dibuka lagi setelah ditinggal (perjalanan), atau form dibiarkan terbuka: posisi dibaca ulang
+                    let cekAt = 0;
+                    const cekPindah = () => {
+                        if (document.hidden || Date.now() - cekAt < 5000) return;
+                        const ada = (id) => { const e = document.getElementById(id); return !!e && getComputedStyle(e).display !== 'none'; };
+                        if (!ada('page-home') && !ada('page-service-form')) return;
+                        cekAt = Date.now();
+                        segarkanBila().catch(() => {});
+                    };
+                    document.addEventListener('visibilitychange', cekPindah);
+                    window.addEventListener('pageshow', cekPindah);
+                    setInterval(() => { const l = baca(); if (!document.hidden && l && Date.now() - l.at > 120000 && Date.now() - cekAt > 120000) cekPindah(); }, 15000);
+                    return { baca, simpan, gps, gpsTerakhir, posisi, alamat, segarkan, segarkanBila, jarakM };
                 })();
 
                 window.autoFetchFoodLocation = (forceRefresh = false) => {
@@ -11148,7 +11172,7 @@ body.gm-terkunci { overflow: hidden; }
             if(!lat || !lng) return;
             let history = JSON.parse(localStorage.getItem('user_recent_locations')) || [];
             // Hapus duplikat jika alamat sudah pernah ada di riwayat
-            history = history.filter(loc => loc.address !== address);
+            history = history.filter(loc => loc.address !== address && !(name === 'Lokasi Saya Saat Ini' && loc.name === name));   // (29 Des 2026) hanya 1 "Lokasi Saya Saat Ini" (yang terbaru)
             // Tambahkan ke urutan paling atas
             history.unshift({ name: name || address, address: address, lat: lat, lng: lng });
             // Batasi hanya menyimpan 5 riwayat terakhir agar memori ringan
@@ -13091,9 +13115,8 @@ body.gm-terkunci { overflow: hidden; }
             localStorage.removeItem('svc_maps_temp'); 
             openPage('service-form');
             if (document.getElementById('svc-lokasi')) {   // (27 Des 2026)
-                const d = window.pgLok.baca();
-                window.rrIsiLokasiUmum(d);
-                if (!d || (d.sumber !== 'pilih' && Date.now() - d.at > 60000)) window.pgLok.segarkan().catch(() => {});
+                window.rrIsiLokasiUmum(window.pgLok.baca());
+                window.pgLok.segarkanBila().catch(() => {});
             }
 
             // Terapkan mode yang dipilih di layar Tentukan Lokasi
@@ -13107,9 +13130,8 @@ body.gm-terkunci { overflow: hidden; }
                     
                     // (27 Des 2026) Jemput default = lokasi di kiri atas Beranda, lalu disegarkan dengan GPS bila sudah lama / kurang akurat
                     window.rrIsiJemput(window.pgLok.baca());
-                    const d = window.pgLok.baca();
-                    if (!d || (d.sumber !== 'pilih' && (Date.now() - d.at > 60000 || !d.acc || d.acc > 50))) {
-                        window.pgLok.segarkan().then((h) => {
+                    {
+                        window.pgLok.segarkanBila().then((h) => {
                             if (h && h.acc > 100 && originPlace && originPlace.__auto && window.showToast) window.showToast('Titik jemput masih kurang akurat (±' + h.acc + ' m). Ketuk pin biru untuk menepatkan 📍');
                         }).catch(() => {
                             const inp = document.getElementById('svc-jemput');
@@ -13123,7 +13145,7 @@ body.gm-terkunci { overflow: hidden; }
 
 
         // (27 Des 2026) Isi lokasi default ke form. Titik yang sudah dipilih / diketik pelanggan TIDAK pernah ditimpa.
-        window.rrIsiJemput = (d) => {
+        window.rrIsiJemput = (d, tanpaHitung) => {
             if (!d || !d.alamat || !window.pgLok) return;
             const inp = document.getElementById('svc-jemput');
             if (!inp) return;
@@ -13137,12 +13159,14 @@ body.gm-terkunci { overflow: hidden; }
             if (auto) {
                 const L = originPlace.geometry.location;
                 const p = { lat: typeof L.lat === 'function' ? L.lat() : L.lat, lng: typeof L.lng === 'function' ? L.lng() : L.lng };
-                if (window.pgLok.jarakM(p, d) < 15) return;
+                const geser = window.pgLok.jarakM(p, d);
+                if (geser < (destPlace ? 60 : 15)) return;   // goyangan GPS kecil tidak menghitung ulang rute (hemat Google)
+                if (geser > 300 && window.showToast) window.showToast('Titik jemput disesuaikan dengan posisimu sekarang 📍');
             }
             const pos = (typeof google !== 'undefined' && google.maps) ? new google.maps.LatLng(d.lat, d.lng) : { lat: d.lat, lng: d.lng };
             inp.value = d.alamat;
             originPlace = { geometry: { location: pos }, formatted_address: d.alamat, name: d.alamat, __auto: true };
-            if (destPlace && destPlace.geometry && locationInputMode === 'maps') calculateRoute();
+            if (!tanpaHitung && destPlace && destPlace.geometry && locationInputMode === 'maps') calculateRoute();
         };
         // Belanja, Bantuin, Beli Obat, dll: alamat pengantaran default
         window.rrIsiLokasiUmum = (d) => {
@@ -13645,6 +13669,7 @@ body.gm-terkunci { overflow: hidden; }
             try { window.saveRecentLocation(cur.nama, cur.alamat || cur.nama, cur.la, cur.ln); } catch (e) {}
             rrTutupLayarPin();
             if (pin.dariRute && pgSt().peta) pgMundurDiam();   // (27 Des 2026)
+            window.rrIsiJemput(window.pgLok.baca(), true);   // (29 Des 2026) GPS baru terbaca saat layar pin terbuka: jemput otomatis disusulkan
             const lain = pin.target === 'jemput' ? destPlace : originPlace;
             if (lain && lain.geometry) { calculateRoute(); return; }
             if (pgSt().peta && !window.isClosingPopup) pgMundurDiam();   // (27 Des 2026)
@@ -13666,6 +13691,7 @@ body.gm-terkunci { overflow: hidden; }
             const sl = document.getElementById('suggested-locations'); if (sl) sl.style.display = 'block';
             const lc = document.getElementById('ride-locations-list');
             if (lc) { if (rrHasilTerakhir) lc.innerHTML = rrHasilTerakhir; else { try { window.switchRideTab('terakhir', document.querySelector('.ride-tab')); } catch (e) {} } }
+            window.rrIsiJemput(window.pgLok.baca(), true);   // (29 Des 2026)
             if (originPlace && destPlace) { if (pin.dariRute) calculateRoute(); else window.rrTahap('cari'); }   // (27 Des 2026) dibuka dari isi lokasi = kembali ke isi lokasi
             return true;
         }
@@ -21261,7 +21287,7 @@ body.gm-terkunci { overflow: hidden; }
                 const boleh = !!(k && layakAkun(k.layanan) && dalamArea(atur, g) && dalamArea(atur, k.jemput));
                 // (27 Des 2026) alasan lewat admin ditulis jelas di kotak keterangan; data akun disegarkan (paling sering 5 menit sekali)
                 const sebab = k && !boleh ? alasanManual(k, g) : null;
-                if (sebab && ['wa', 'baru', 'mati'].indexOf(sebab.kode) >= 0) muat();
+                if (sebab && ['wa', 'baru', 'mati', 'jemput', 'hp'].indexOf(sebab.kode) >= 0) muat();
                 const ketr = kartu.querySelector('.rr-catatan span');
                 if (ketr) {
                     if (!ketr.dataset.asli) ketr.dataset.asli = ketr.textContent;
@@ -21613,7 +21639,7 @@ body.gm-terkunci { overflow: hidden; }
                     if (akun && alasanManual(k, k.jemput)) return asli.apply(this, arguments);   // (27 Des 2026) akun belum selesai dimuat: ditunggu dulu, tidak langsung ke admin
                     if (k.layanan === 'antar' && !isianAntarLengkap()) return asli.apply(this, arguments);   // jalan lama yang menegur isian kosong
                     const gL = gpsTersimpan();
-                    if (akun && gL && Date.now() - gL.at < 120000 && !dalamArea(atur, gL)) return asli.apply(this, arguments);                      // HP jelas di luar area: langsung jalan lama
+                    if (akun && gL && Date.now() - gL.at < 30000 && !dalamArea(atur, gL)) return asli.apply(this, arguments);                      // HP jelas di luar area: langsung jalan lama
                     if (jalan) return;                                                                        // masih ada pencarian berjalan
                     const self = this, arg = arguments;
                     mulaiOtomatis(k, () => { window.__otoLewati = true; try { asli.apply(self, arg); } finally { window.__otoLewati = false; } });
