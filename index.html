@@ -19,10 +19,10 @@
     <link rel="manifest" href="manifest.json">
     
     <!-- GOOGLE MAPS API (PENCARIAN LOKASI & JARAK) -->
-    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAAgPz5iVt7kEcd_gH2hmtHfHg2s8gJMZY&libraries=places"></script>
+    <link rel="preload" as="script" href="https://maps.googleapis.com/maps/api/js?key=AIzaSyAAgPz5iVt7kEcd_gH2hmtHfHg2s8gJMZY&libraries=places">
     
     <!-- SWEETALERT2 (POP-UP KONFIRMASI) -->
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <link rel="preload" as="script" href="https://cdn.jsdelivr.net/npm/sweetalert2@11">
 
     <title>Katalog Projekgo</title>
     <!-- PRATINJAU LINK saat dibagikan ke WhatsApp/Status -->
@@ -32,8 +32,8 @@
     <meta property="og:description" content="Lihat menu warung favoritmu, pesan lewat WhatsApp. Gombong - Kebumen.">
     <meta property="og:image" content="https://i.ibb.co.com/hJ43nXyc/Whats-App-Image-2026-01-29-at-10-12-08.jpg">
     <meta name="twitter:card" content="summary_large_image">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&family=Pacifico&display=swap" rel="stylesheet">
-    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&family=Pacifico&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&family=Pacifico&display=swap" rel="stylesheet"></noscript>
+    <link rel="preload" as="script" href="https://unpkg.com/@phosphor-icons/web">
 
     <style>
         /* --- TEMA & VARIABEL --- */
@@ -3524,6 +3524,10 @@ body.gm-terkunci { overflow: hidden; }
 <style>
 /* ===== ANIMASI PEMBUKA & HALAMAN MASUK (30 Des 2026) ===== */
 #final-splash-screen::before, #final-splash-screen::after { content: none; }
+/* (30 Des 2026) Beranda tidak boleh mengintip: isi halaman disembunyikan selama pembuka, dan putihnya meluber melewati tepi layar */
+#final-splash-screen, #gm-gerbang { box-shadow: 0 0 0 260px #fff; }
+html.pg-memuat, html.pg-memuat body { background: #fff !important; overflow: hidden !important; }
+html.pg-memuat body > :not(#final-splash-screen):not(#gm-gerbang):not(#toast-notification):not(.swal2-container) { opacity: 0 !important; animation: none !important; }
 .pgp { position: relative; width: 100%; max-width: 480px; height: 100%; overflow: hidden; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
 .pgp canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .pgp-nama { position: absolute; left: 0; right: 0; top: 67%; text-align: center; padding: 0 16px; }
@@ -3548,6 +3552,7 @@ body.gm-terkunci { overflow: hidden; }
 </style>
 </head>
 <body>
+<script>document.documentElement.classList.add('pg-memuat');</script>
 
     <!-- SPRITE IKON ALUR PESAN: sekali saja, TIDAK display:none supaya gradien tetap tampil -->
     <svg class="ap-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
@@ -3847,7 +3852,9 @@ body.gm-terkunci { overflow: hidden; }
     // HP / WebView lama belum punya roundRect
     if (window.CanvasRenderingContext2D && !CanvasRenderingContext2D.prototype.roundRect) CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) { r = Math.min(r || 0, w / 2, h / 2); this.moveTo(x + r, y); this.arcTo(x + w, y, x + w, y + h, r); this.arcTo(x + w, y + h, x, y + h, r); this.arcTo(x, y + h, x, y, r); this.arcTo(x, y, x + w, y, r); this.closePath(); return this; };
 // Animasi pembuka ProjekGo — digambar dengan kode (canvas), tanpa gambar / internet.
-(function () {
+// Animasi pembuka ProjekGo — digambar dengan kode (canvas), tanpa gambar / internet.
+window.pgKodeAdegan = function (window) {
+  const kanvasBaru = (w, h) => { if (typeof document === 'undefined') return new OffscreenCanvas(w, h); const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
   const C = Math.cos(Math.PI / 6), S = 0.5, O = '#FF6600';
   const isoP = (x, y, z) => [(x - y) * C, (x + y) * S - z];
   const datarP = (x, y, z) => [x, -z];
@@ -3986,54 +3993,82 @@ body.gm-terkunci { overflow: hidden; }
   const siapkan = (cv) => { const r = cv.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 2), W = r.width || cv.clientWidth, H = r.height || cv.clientHeight; cv.width = Math.round(W * d); cv.height = Math.round(H * d); return { W, H, d, g: cv.getContext('2d') }; };
 
   // ================= 1) PEMBUKA =================
-  window.pgAdeganPembuka = function (cv) {
-    const { W, H, d, g } = siapkan(cv), U = Math.min(W / 7.7, H / 14.2), q = U * d;
-    const sprite = (f, b) => { const c = document.createElement('canvas'); c.width = Math.ceil((b[2] - b[0]) * q); c.height = Math.ceil((b[3] - b[1]) * q); const k = c.getContext('2d'); k.scale(q, q); k.translate(-b[0], -b[1]); f(alat(k, isoP)); return { c, b }; };
+  // (30 Des 2026) Rider mengambil pesanan, lalu TERUS melaju selama data dimuat; sampai di rumah setelah siap() dipanggil.
+  window.pgAdeganPembuka = function (cv, W, H, d) {
+    cv.width = Math.round(W * d); cv.height = Math.round(H * d);
+    const g = cv.getContext('2d'), U = Math.min(W / 7.7, H / 14.2), q = U * d;
+    const sprite = (f, b) => { const c = kanvasBaru(Math.ceil((b[2] - b[0]) * q), Math.ceil((b[3] - b[1]) * q)); const k = c.getContext('2d'); k.scale(q, q); k.translate(-b[0], -b[1]); f(alat(k, isoP)); return { c, b }; };
     const Sp = { rumah: sprite((a) => rumah(a), [-1.2, -5.2, 8.8, 3.4]), pr: sprite((a) => rumah(a, { pucat: 1 }), [-1.2, -5.2, 8.8, 3.4]), g1: sprite((a) => gedung(a, 5), [-.2, -6.9, 6.6, 2.2]), g2: sprite((a) => gedung(a, 7.6), [-.2, -9.5, 6.6, 2.2]), kel: sprite((a) => kelapa(a, 3.4), [-1.4, -4.8, 2.2, .3]), kelp: sprite((a) => kelapa(a, 3.6, 1), [-1.4, -5, 2.2, .3]), poh: sprite((a) => pohon(a), [-1, -2.5, 1, .2]), pohp: sprite((a) => pohon(a, 1), [-1, -2.5, 1, .2]), pot: sprite((a) => pot(a, 0, 0), [-.2, -.9, .7, .4]) };
     for (const k in JENIS) Sp[k] = sprite((a) => warung(a, JENIS[k]), [-.9, -6.2, 7.3, 2.8]);
-    // [sprite, x, y] diurutkan dari belakang ke depan
-    const benda = []; const T = (s, x, y) => benda.push([s, x, y]);
-    for (let i = -3; i < 7; i++) { T(i % 2 ? 'g2' : 'g1', i * 6 - 1, -13.5); T(i % 3 ? 'pr' : 'g1', i * 6 + 2, -8.2); T('kelp', i * 6 + .6, -7.4); }
-    T('mie', -12.6, -1.1); T('sate', -7.2, -1.1); T('kel', -1.4, -2.6); T('soto', 0, -1.1); T('mie', 5.3, -1.1); T('kel', 11, -2.8); T('sate', 11.6, -1.1); T('rumah', 18, -1.6); T('poh', 24.6, -1.6); T('kel', 25.4, -3.4); T('soto', 27, -1.1);
-    [[4.75, -.35], [10, -.35], [16.6, -.4], [17.5, -.9], [23.2, -.7]].forEach((p) => T('pot', p[0], p[1]));
-    for (let i = -3; i < 6; i++) { T(i % 2 ? 'pr' : 'g1', i * 7 + 1, 10); T('pohp', i * 7 - 1.2, 6.4); T('kelp', i * 7 + 6.7, 8.4); T('pr', i * 7 + 3, 16.5); }
-    benda.sort((a, b) => (a[1] + a[2] * 2.2) - (b[1] + b[2] * 2.2) || a[2] - b[2]); benda.sort((a, b) => a[2] - b[2]);
-    const yR = 1.35, stop1 = 2.6, stop2 = 19.6;
-    const gambar = (t) => {
-      const x = t < 1.15 ? -7 + (stop1 + 7) * keluar(t / 1.15) : t < 1.75 ? stop1 : stop1 + (stop2 - stop1) * halus((t - 1.75) / 1.75);
-      const jalan = (t < 1.05) || (t > 1.85 && t < 3.4), z = .5 + .5 * halus(t / 1.25);
-      const kx = x + .9 + (1 - z) * 2, k = isoP(kx, yR, 0);
+    const yR = 1.35, stop1 = 2.6, LAJU = 11, REM = 6, TOKO = ['soto', 'mie', 'sate'];
+    let t = 0, x = -7, v = 0, siap = false, rumahKe = null, tPin = -1, tamat = false;
+    // satu baris benda berulang: dari kiri ke kanan supaya yang dekat menutupi yang jauh
+    const baris = (kx, jauh, y, tiap, geser, f) => { const c = kx + y * .5 - 2; for (let i = Math.floor((c - jauh - 7 - geser) / tiap), n = Math.ceil((c + jauh + 7 - geser) / tiap); i <= n; i++) { const s = f(i); if (!s) continue; const m = Sp[s], p = isoP(i * tiap + geser, y, 0); g.drawImage(m.c, p[0] + m.b[0], p[1] + m.b[1], m.b[2] - m.b[0], m.b[3] - m.b[1]); } };
+    const sisa3 = (i) => ((i % 3) + 3) % 3, ganjil = (i) => i % 2 !== 0;
+    const maju = (dt) => {
+      t += dt;
+      if (t < 1.75) { x = t < 1.15 ? -7 + (stop1 + 7) * keluar(t / 1.15) : stop1; return; }
+      if (siap && rumahKe === null) rumahKe = Math.ceil((x + 10 - 1.6) / 6);
+      const sisa = rumahKe === null ? 1e9 : rumahKe * 6 + 1.6 - x;
+      v = Math.min(LAJU, v + dt * 20);
+      if (sisa < REM) v = Math.min(v, Math.max(.35, LAJU * Math.sqrt(Math.max(0, sisa) / REM)));
+      if (sisa <= v * dt + .004) { x += sisa; v = 0; } else x += v * dt;
+      if (tPin < 0 && sisa < 1.4) tPin = t;
+      if (tPin >= 0 && t - tPin > 1.15) tamat = true;
+    };
+    const gambar = () => {
+      const jalan = t < 1.05 || v > .5, z = .5 + .5 * halus(t / 1.25), kx = x + .9 + (1 - z) * 2, k = isoP(kx, yR, 0);
       g.setTransform(d, 0, 0, d, 0, 0); g.fillStyle = '#FFFBF7'; g.fillRect(0, 0, W, H);
       g.setTransform(q * z, 0, 0, q * z, W * d * .47, H * d * (.5 - .035 * halus(t / 1.25))); g.translate(-k[0], -k[1]);
       const a = alat(g, isoP), R = 60;
       // tanah, sawah, jalan
       a.poli([[kx - R, 30, 0], [kx + R, 30, 0], [kx + R, 5.1, 0], [kx - R, 5.1, 0]], '#FBF5EE');
-      for (let i = -4; i < 6; i++) { a.poli([[i * 7 + 4.4, 9.2, 0], [i * 7 + 6.6, 9.2, 0], [i * 7 + 6.6, 5.7, 0], [i * 7 + 4.4, 5.7, 0]], '#E9F2DF'); for (let j = 1; j < 6; j++) a.poli([[i * 7 + 4.4, 5.7 + j * .58, 0], [i * 7 + 6.6, 5.7 + j * .58, 0]], null, '#D5E6C6', .07); }
+      for (let i = Math.floor(kx / 7) - 4; i < kx / 7 + 6; i++) { a.poli([[i * 7 + 4.4, 9.2, 0], [i * 7 + 6.6, 9.2, 0], [i * 7 + 6.6, 5.7, 0], [i * 7 + 4.4, 5.7, 0]], '#E9F2DF'); for (let j = 1; j < 6; j++) a.poli([[i * 7 + 4.4, 5.7 + j * .58, 0], [i * 7 + 6.6, 5.7 + j * .58, 0]], null, '#D5E6C6', .07); }
       a.poli([[kx - R, 0, 0], [kx + R, 0, 0], [kx + R, -1.1, 0], [kx - R, -1.1, 0]], '#F1E5D8'); a.poli([[kx - R, 0, 0], [kx + R, 0, 0], [kx + R, .16, 0], [kx - R, .16, 0]], '#DDCDBC');
       a.poli([[kx - R, .16, 0], [kx + R, .16, 0], [kx + R, 4.5, 0], [kx - R, 4.5, 0]], '#EFEAE6'); a.poli([[kx - R, 4.5, 0], [kx + R, 4.5, 0], [kx + R, 5.1, 0], [kx - R, 5.1, 0]], '#F1E5D8');
       for (let i = Math.floor(kx / 2.2) - 12; i < kx / 2.2 + 12; i++) a.poli([[i * 2.2, 2.42, 0], [i * 2.2 + 1.1, 2.42, 0], [i * 2.2 + 1.1, 2.56, 0], [i * 2.2, 2.56, 0]], '#fff');
-      const jauh = 13 / z; let motorSudah = false;
-      const gmbMotor = () => { motorSudah = true; g.save(); const o = isoP(x, yR, 0); g.translate(o[0], o[1]);
+      const jauh = 13 / z;
+      baris(kx, jauh, -13.5, 6, -1, (i) => ganjil(i) ? 'g2' : 'g1'); baris(kx, jauh, -8.2, 6, 2, (i) => sisa3(i) ? 'pr' : 'g1'); baris(kx, jauh, -7.4, 6, .6, () => 'kelp');
+      baris(kx, jauh, -2.7, 6, -.7, (i) => sisa3(i) === 0 && i !== rumahKe ? 'kel' : null);
+      baris(kx, jauh, -1.1, 6, 0, (i) => i === rumahKe ? null : TOKO[sisa3(i)]);
+      if (rumahKe !== null) { const m = Sp.rumah, p = isoP(rumahKe * 6, -1.6, 0); g.drawImage(m.c, p[0] + m.b[0], p[1] + m.b[1], m.b[2] - m.b[0], m.b[3] - m.b[1]); }
+      baris(kx, jauh, -.4, 6, 5, () => 'pot');
+      g.save(); { const o = isoP(x, yR, 0); g.translate(o[0], o[1]);
         if (jalan) { g.strokeStyle = 'rgba(255,102,0,.28)'; g.lineCap = 'round'; g.lineWidth = .06; [[-.35, .5], [0, .9], [.3, .3]].forEach((l, i) => { const u = -1.1 - ((t * 9 + i * .7) % 1.2), p1 = isoP(u, l[0], l[1]), p2 = isoP(u - .9, l[0], l[1]); g.beginPath(); g.moveTo(p1[0], p1[1]); g.lineTo(p2[0], p2[1]); g.stroke(); }); }
-        g.scale(1.22, 1.22); motor(alat(g, isoP), x * 3.2, jalan ? Math.abs(Math.sin(t * 26)) * .025 : 0); g.restore(); };
-      for (const [s, bx, by] of benda) { if (!motorSudah && by > yR) gmbMotor(); if (Math.abs(bx + 2 - by * .5 - kx) > jauh + 6) continue; const p = isoP(bx, by, 0), m = Sp[s]; g.drawImage(m.c, p[0] + m.b[0], p[1] + m.b[1], m.b[2] - m.b[0], m.b[3] - m.b[1]); }
-      if (!motorSudah) gmbMotor();
+        g.scale(1.22, 1.22); motor(alat(g, isoP), x * 3.2, jalan ? Math.abs(Math.sin(t * 26)) * .025 : 0); } g.restore();
+      baris(kx, jauh, 6.4, 7, -1.2, () => 'pohp'); baris(kx, jauh, 8.4, 7, 6.7, () => 'kelp'); baris(kx, jauh, 10, 7, 1, (i) => ganjil(i) ? 'pr' : 'g1'); if (z < .99) baris(kx, jauh, 16.5, 7, 3, () => 'pr');
       // pesanan melompat dari warung ke kotak rider
       const lp = (t - 1.12) / .5; if (lp > 0 && lp < 1) { const p1 = isoP(1.6, -.6, 1.2), p2 = isoP(x - .55, yR + .1, 1.95), e = halus(lp); const px = p1[0] + (p2[0] - p1[0]) * e, py = p1[1] + (p2[1] - p1[1]) * e - Math.sin(lp * Math.PI) * 1.3, s = 1 - Math.max(0, lp - .8) * 3; g.save(); g.translate(px, py); g.scale(s, s); g.rotate(Math.sin(lp * 6) * .12); g.fillStyle = '#fff'; g.strokeStyle = O; g.lineWidth = .05; g.beginPath(); g.roundRect(-.28, -.3, .56, .6, .08); g.fill(); g.stroke(); g.beginPath(); g.arc(0, -.3, .13, Math.PI, 0); g.stroke(); g.fillStyle = O; g.beginPath(); g.arc(0, .02, .13, 0, 7); g.fill(); g.restore(); }
-      // tujuan: pin rumah
-      const tp = (t - 3.15) / .55; if (tp > 0) { const p = isoP(21.75, -.35, 0), n = (1 - pantul(tp)) * 4 + (t > 3.9 ? Math.abs(Math.sin((t - 3.9) * 3)) * .22 : 0), c = (t - 3.35) % 1.3 / 1.3; if (t > 3.35) { g.save(); g.translate(p[0], p[1]); g.scale(1, .5); g.strokeStyle = 'rgba(255,102,0,' + (.6 * (1 - c)) + ')'; g.lineWidth = .1; g.beginPath(); g.arc(0, 0, .2 + c * 1.1, 0, 7); g.stroke(); g.restore(); } g.globalAlpha = jepit(tp * 5); pin(g, p[0], p[1], 1.05, n); g.globalAlpha = 1; }
+      // tujuan: pin jatuh di depan rumah
+      if (tPin >= 0) { const u = t - tPin, p = isoP(rumahKe * 6 + 3.75, -.35, 0), n = (1 - pantul(u / .55)) * 4 + (u > .75 ? Math.abs(Math.sin((u - .75) * 3)) * .22 : 0); if (u > .2) { const c = (u - .2) % 1.3 / 1.3; g.save(); g.translate(p[0], p[1]); g.scale(1, .5); g.strokeStyle = 'rgba(255,102,0,' + (.6 * (1 - c)) + ')'; g.lineWidth = .1; g.beginPath(); g.arc(0, 0, .2 + c * 1.1, 0, 7); g.stroke(); g.restore(); } g.globalAlpha = jepit(u * 9); pin(g, p[0], p[1], 1.05, n); g.globalAlpha = 1; }
       // memudar ke putih untuk nama aplikasi
       g.setTransform(d, 0, 0, d, 0, 0); const f = halus((t - .75) / .6); if (f > 0) { const gr = g.createLinearGradient(0, H * .5, 0, H * .66); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(255,255,255,' + f + ')'); g.fillStyle = gr; g.fillRect(0, H * .5, W, H * .5 + 1); }
       const at = g.createLinearGradient(0, 0, 0, H * .08); at.addColorStop(0, 'rgba(255,255,255,.85)'); at.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = at; g.fillRect(0, 0, W, H * .08);
       if (t < .3) { g.fillStyle = 'rgba(255,255,255,' + (1 - t / .3) + ')'; g.fillRect(0, 0, W, H); }
     };
-    return { gambar, lama: 4.2 };
+    return { maju, gambar, siap: () => { siap = true; }, tamat: () => tamat, ukur: (w, h) => { W = w; H = h; cv.width = Math.round(w * d); cv.height = Math.round(h * d); } };
+  };
+  // Penggerak: dipakai sama persis di Worker maupun di halaman (cadangan HP lama)
+  window.pgJalankan = function (cv, W, H, d, diam, kabar) {
+    const A = window.pgAdeganPembuka(cv, W, H, d), rAF = window.requestAnimationFrame ? (f) => window.requestAnimationFrame(f) : (f) => setTimeout(() => f(performance.now()), 16);
+    let lalu = 0, hidup = true, lapor = false, awal = true;
+    if (diam) { A.siap(); for (let i = 0; i < 400 && !A.tamat(); i++) A.maju(.03); }
+    const putar = (n) => {
+      if (!hidup) return;
+      if (!diam && lalu) A.maju(Math.min(.05, Math.max(0, (n - lalu) / 1000))); lalu = n;
+      A.gambar();
+      if (awal) { awal = false; kabar('gambar'); }
+      if (!lapor && !diam && A.tamat()) { lapor = true; kabar('selesai'); }
+      if (!diam) rAF(putar);
+    };
+    rAF(putar);
+    return { siap: A.siap, ukur: (w, h) => { A.ukur(w, h); if (diam) A.gambar(); }, tutup: () => { hidup = false; } };
   };
 
   // ================= 2) HALAMAN MASUK =================
   window.pgAdeganMasuk = function (cv) {
     const { W, H, d, g } = siapkan(cv), U = Math.min(W / 8.2, H / 6.6), q = U * d;
-    const latar = document.createElement('canvas'); latar.width = cv.width; latar.height = cv.height; const l = latar.getContext('2d'); const tanah = H * .84;
+    const latar = kanvasBaru(cv.width, cv.height); const l = latar.getContext('2d'); const tanah = H * .84;
     { l.scale(d, d); const s = l.createLinearGradient(0, 0, 0, tanah); s.addColorStop(0, '#FF6A00'); s.addColorStop(.6, '#FF9A4D'); s.addColorStop(1, '#FFD2A6'); l.fillStyle = s; l.fillRect(0, 0, W, H);
       l.fillStyle = 'rgba(255,240,214,.55)'; l.beginPath(); l.arc(W * .74, H * .34, H * .13, 0, 7); l.fill(); l.fillStyle = '#FFF0D6'; l.beginPath(); l.arc(W * .74, H * .34, H * .095, 0, 7); l.fill();
       [['rgba(226,92,20,.35)', .5, 0], ['rgba(205,78,14,.35)', .6, 1.7]].forEach(([w, y, f]) => { l.fillStyle = w; l.beginPath(); l.moveTo(0, tanah); for (let x = 0; x <= W; x += 6) l.lineTo(x, H * y - Math.sin(x / W * 5 + f) * H * .06 - Math.sin(x / W * 11 + f) * H * .018); l.lineTo(W, tanah); l.fill(); });
@@ -4046,36 +4081,55 @@ body.gm-terkunci { overflow: hidden; }
       motor(alat(g, datarP), x / U * 2.1, jalan ? Math.abs(Math.sin(t * 26)) * .02 : Math.sin(t * 9) * .004); g.restore(); };
     return { gambar, lama: 1.6 };
   };
-})();
+};
+window.pgKodeAdegan(window);
 
-    // Pengatur (30 Des 2026): pembuka penuh 1x sehari; dibuka lagi di hari yang sama = adegan akhirnya saja, sebentar.
-    // Kalau ada galat apa pun, aplikasi tetap jalan dengan tulisan PROJEKGO biasa.
+    // Pengatur (30 Des 2026): pembuka diputar utuh tiap aplikasi dibuka. Rider melaju terus sampai data siap, baru tiba di rumah.
+    // Digambar di Worker (jalur terpisah) supaya tidak ikut macet saat aplikasi memuat data; HP lama memakai cara biasa.
     (function () {
-        var layar = document.getElementById('final-splash-screen'), kotak = document.getElementById('pgp'), cv = kotak.querySelector('canvas');
-        var kini = new Date(), hari = kini.getFullYear() + '-' + (kini.getMonth() + 1) + '-' + kini.getDate(), sudah = false, tenang = false;
-        try { sudah = localStorage.getItem('pg_pembuka') === hari; localStorage.setItem('pg_pembuka', hari); } catch (e) {}
+        var akar = document.documentElement, layar = document.getElementById('final-splash-screen'), kotak = document.getElementById('pgp'), tenang = false;
         try { tenang = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
-        var penuh = !sudah && !tenang, beres, P = window.pgPembuka = { selesai: false };
+        var beres, J = null, hidup = false, sudahSiap = false, ditutup = false, W = 0, H = 0, P = window.pgPembuka = { selesai: false, cara: '' };
         P.janji = new Promise(function (ok) { beres = function () { if (!P.selesai) { P.selesai = true; ok(); } }; });
-        setTimeout(beres, penuh ? 8000 : 1200);   // pengaman: HP lambat / layar mati tidak menahan aplikasi
-        var mulai = function () {
-            if (P.jalan) return; P.jalan = true;
-            kotak.classList.remove('tunggu');
-            if (penuh) kotak.classList.add('main');
-            var A = null, t = penuh ? 0 : 4.2, lalu = 0;
-            try { A = window.pgAdeganPembuka(cv); A.gambar(t); } catch (e) { console.warn('Animasi pembuka dilewati:', e); cv.remove(); beres(); return; }
-            var putar = function (n) {
-                if (layar.style.display === 'none') { A = null; cv.width = cv.height = 0; return; }   // selesai: memori dilepas
-                // waktu maju paling banyak 0,08 detik per gambar: saat HP sibuk memuat data, adegan tidak meloncat
-                if (lalu) t += Math.min(.08, Math.max(0, (n - lalu) / 1000)); lalu = n;
-                if (penuh && t >= 4.4) beres();
-                try { A.gambar(tenang ? 4.2 : t); } catch (e) { beres(); return; }
-                if (!tenang) requestAnimationFrame(putar);
-            };
-            requestAnimationFrame(putar);
+        P.siap = function () { if (sudahSiap) return; sudahSiap = true; if (J) J.siap(); };   // dipanggil saat data / halaman masuk siap
+        setTimeout(P.siap, 11000); setTimeout(beres, 14500); if (tenang) setTimeout(beres, 1200);   // pengaman
+        var kabar = function (k) { if (k === 'gambar') hidup = true; else if (k === 'selesai') beres(); };
+        var ukuran = function () { W = kotak.clientWidth || window.innerWidth; H = kotak.clientHeight || window.innerHeight; };
+        var d = Math.min(window.devicePixelRatio || 1, 2);
+        var biasa = function () {
+            if (ditutup) return;
+            P.cara = 'halaman'; hidup = false;
+            var lama = kotak.querySelector('canvas'), cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true');
+            if (lama) lama.replaceWith(cv); else kotak.prepend(cv);
+            try { J = window.pgJalankan(cv, W, H, d, tenang, kabar); if (sudahSiap) J.siap(); } catch (e) { console.warn('Animasi pembuka dilewati:', e); cv.remove(); beres(); }
         };
-        setTimeout(mulai, 400);
-        try { document.fonts.load('800 20px "Plus Jakarta Sans"').then(mulai, mulai); } catch (e) { mulai(); }
+        var diWorker = function () {
+            var cv = kotak.querySelector('canvas');
+            if (!window.Worker || !window.OffscreenCanvas || !cv.transferControlToOffscreen) return false;
+            try {
+                var url = URL.createObjectURL(new Blob(['self.K=' + window.pgKodeAdegan.toString() + ';self.K(self);var J;onmessage=function(e){var m=e.data;if(m.kanvas)J=self.pgJalankan(m.kanvas,m.W,m.H,m.d,m.diam,function(k){postMessage(k)});else if(J)J[m.apa](m.W,m.H)};'], { type: 'text/javascript' }));
+                var w = new Worker(url), o = cv.transferControlToOffscreen(), jaga;
+                var gagal = function () { clearTimeout(jaga); try { w.terminate(); } catch (e) {} biasa(); };
+                w.onmessage = function (e) { clearTimeout(jaga); kabar(e.data); };
+                w.onerror = gagal;
+                w.postMessage({ kanvas: o, W: W, H: H, d: d, diam: tenang }, [o]);
+                jaga = setTimeout(function () { if (!hidup) gagal(); }, 3000);
+                J = { siap: function () { w.postMessage({ apa: 'siap' }); }, ukur: function (a, b) { w.postMessage({ apa: 'ukur', W: a, H: b }); }, tutup: function () { clearTimeout(jaga); w.terminate(); URL.revokeObjectURL(url); } };
+                P.cara = 'worker';
+                return true;
+            } catch (e) { console.warn('Worker tidak dipakai:', e); return false; }
+        };
+        ukuran();
+        if (!tenang) kotak.classList.add('main');
+        kotak.classList.remove('tunggu');
+        if (!diWorker()) biasa();
+        // bar atas Chrome menghilang = layar bertambah tinggi
+        window.addEventListener('resize', function () { if (ditutup) return; var a = W, b = H; ukuran(); if (J && (a !== W || b !== H)) J.ukur(W, H); });
+        // Beranda dimunculkan tepat saat pembuka mulai memudar; setelah tertutup semuanya dilepas dari memori
+        new MutationObserver(function (_, m) {
+            if (layar.style.opacity === '0' || layar.style.display === 'none') akar.classList.remove('pg-memuat');
+            if (layar.style.display === 'none') { m.disconnect(); ditutup = true; if (J) J.tutup(); J = null; var c = kotak.querySelector('canvas'); if (c) c.remove(); }
+        }).observe(layar, { attributes: true, attributeFilter: ['style'] });
 
         // Halaman masuk: motor datang tiap kali halamannya dibuka, berhenti menggambar saat ditutup
         var nomor = 0;
@@ -4095,6 +4149,11 @@ body.gm-terkunci { overflow: hidden; }
         };
     })();
     </script>
+
+    <!-- (30 Des 2026) dipindah dari <head>, urutan tetap: layar pembuka tampil dulu -->
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAAgPz5iVt7kEcd_gH2hmtHfHg2s8gJMZY&libraries=places"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
 
     <!-- ===== GERBANG MASUK GOOGLE (4d, 4 Nov 2026): Selamat datang -> Lengkapi data -> aplikasi ===== -->
     <div id="gm-gerbang" role="dialog" aria-modal="true" aria-label="Masuk ke ProjekGo">
@@ -6359,7 +6418,7 @@ body.gm-terkunci { overflow: hidden; }
             // Logo pembuka tampil sebentar dulu sebelum layar masuk muncul
             const tunda = Math.max(0, 1600 - (Date.now() - GM_MULAI));
             const buka = () => {
-                if (window.pgPembuka && !window.pgPembuka.selesai) { gmTimer = setTimeout(buka, 100); return; }   // (30 Des 2026) animasi pembuka jangan terpotong
+                if (window.pgPembuka && !window.pgPembuka.selesai) { window.pgPembuka.siap(); gmTimer = setTimeout(buka, 100); return; }   // (30 Des 2026) animasi pembuka jangan terpotong
                 ['sambut', 'profil', 'blokir'].forEach(x => { const el = document.getElementById('gm-' + x); if (el) el.hidden = x !== layar; });
                 g.classList.add('aktif');
                 document.body.classList.add('gm-terkunci');
@@ -7119,6 +7178,7 @@ body.gm-terkunci { overflow: hidden; }
                     // isDataReady bernilai true jika data warung/menu selesai ditarik (atau lewat batas timeout)
                     if (typeof isDataReady !== 'undefined' && isDataReady) {
                         clearInterval(checkData);
+                        if (window.pgPembuka) window.pgPembuka.siap();   // (30 Des 2026) rider boleh tiba di rumah
                         
                         minSplashTime.then(() => {
                             finalSplash.style.opacity = '0';
